@@ -66,6 +66,42 @@ public class CloudManagerGUI extends JFrame {
     }
 
     /**
+     * Muestra una pantalla de marcador de posición para funciones no implementadas.
+     */
+    private void showComingSoon() {
+        centerCard.removeAll();
+        JPanel p = new JPanel(new GridBagLayout());
+        p.setBackground(Theme.bgWhite());
+        
+        JPanel msg = new JPanel();
+        msg.setLayout(new BoxLayout(msg, BoxLayout.Y_AXIS));
+        msg.setBackground(Theme.bgWhite());
+        
+        JLabel icon = new JLabel("🚀");
+        icon.setFont(new Font("Segoe UI", Font.PLAIN, 64));
+        icon.setAlignmentX(CENTER_ALIGNMENT);
+        
+        JLabel title = new JLabel("Próximamente");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        title.setForeground(Theme.text());
+        title.setAlignmentX(CENTER_ALIGNMENT);
+        
+        JLabel desc = new JLabel("La función de compartir está en proceso de desarrollo.");
+        desc.setFont(Theme.F_MD);
+        desc.setForeground(Theme.textMuted());
+        desc.setAlignmentX(CENTER_ALIGNMENT);
+        
+        msg.add(icon);
+        msg.add(Box.createVerticalStrut(16));
+        msg.add(title);
+        msg.add(Box.createVerticalStrut(8));
+        msg.add(desc);
+        
+        p.add(msg);
+        centerCard.add(p, BorderLayout.CENTER);
+    }
+
+    /**
      * Reconstruye la interfaz gráfica completa. 
      * Se llama al inicio y cada vez que se cambia el tema (Modo Oscuro).
      */
@@ -85,6 +121,7 @@ public class CloudManagerGUI extends JFrame {
         
         // Carga la vista correspondiente
         if (seccionActual.equals("Configuración")) showSettings();
+        else if (seccionActual.equals("Compartir")) showComingSoon();
         else centerCard.add(content(), BorderLayout.CENTER);
         
         mainPanel.add(centerCard, BorderLayout.CENTER);
@@ -123,6 +160,7 @@ public class CloudManagerGUI extends JFrame {
         sidebarPanel.add(navItem("Favoritos", seccionActual.equals("Favoritos")));
         sidebarPanel.add(navItem("Recientes",  seccionActual.equals("Recientes")));
         sidebarPanel.add(navItem("Papelera",   seccionActual.equals("Papelera")));
+        sidebarPanel.add(navItem("Compartir",  seccionActual.equals("Compartir")));
         
         sidebarPanel.add(Box.createVerticalStrut(20));
         sidebarPanel.add(navItem("Configuración",  seccionActual.equals("Configuración")));
