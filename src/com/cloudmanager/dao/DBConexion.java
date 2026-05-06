@@ -5,25 +5,21 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * Utilidad de conexión a la base de datos MySQL.
- * Centraliza la cadena de conexión en un único lugar.
+ * Clase de utilidad para gestionar la conexión con la base de datos MySQL.
+ * Centraliza la configuración de acceso (URL, usuario y contraseña).
  */
 public class DBConexion {
 
-    private static final String URL  =
-        "jdbc:mysql://localhost:3307/programacion" +
-        "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+    // Configuración de la base de datos (puerto 3307 según entorno del usuario)
+    private static final String URL  = "jdbc:mysql://localhost:3307/programacion";
     private static final String USER = "daw1b";
     private static final String PASS = "Daw1B$";
 
-    static {
-        try { Class.forName("com.mysql.cj.jdbc.Driver"); }
-        catch (ClassNotFoundException e) {
-            throw new RuntimeException("MySQL driver not found", e);
-        }
-    }
-
-    /** Devuelve una nueva conexión a la BD. El llamador debe cerrarla (try-with-resources). */
+    /**
+     * Establece y devuelve una conexión activa con el servidor MySQL.
+     * @return Connection objeto de conexión.
+     * @throws SQLException si ocurre un error al conectar.
+     */
     public static Connection get() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASS);
     }

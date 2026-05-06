@@ -41,3 +41,12 @@ CREATE TABLE Compartidos (
     FOREIGN KEY (carpeta_id) REFERENCES Carpetas(id),
     FOREIGN KEY (usuario_id) REFERENCES Usuarios(id)
 );
+
+
+SELECT * FROM Usuarios;
+
+SELECT * FROM Archivos;
+
+SELECT * FROM Carpetas;
+
+SELECT * FROM Compartidos;

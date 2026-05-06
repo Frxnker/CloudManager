@@ -1,31 +1,34 @@
 package com.cloudmanager.model;
 
+import java.time.LocalDateTime;
+
 /**
- * Archivo genérico (imagen, binario, etc.) cuyo tipo no es "documento" de texto.
- * Alternativa a Documento para archivos sin extensión conocida.
+ * Representa un archivo físico subido al sistema.
  */
 public class Archivo extends Elemento {
+    private String extension;
+    private long tamano; // en bytes
 
-    private long   tamano;
-    private String tipo;      // MIME simplificado o extensión
-
-    public Archivo(int id, String nombre, String propietario, long tamano, String tipo) {
-        super(id, nombre, propietario);
+    public Archivo(int id, String nombre, String extension, long tamano, LocalDateTime fecha) {
+        super(id, nombre, fecha);
+        this.extension = extension;
         this.tamano = tamano;
-        this.tipo   = tipo;
     }
 
-    @Override public String getTipo()             { return tipo; }
-    @Override public String getTamanoFormateado() { return fmtBytes(tamano); }
-
-    private static String fmtBytes(long b) {
-        if (b < 1024)         return b + " B";
-        if (b < 1024 * 1024)  return String.format("%.0f KB", b / 1024.0);
-        return                       String.format("%.1f MB", b / (1024.0 * 1024));
+    @Override
+    public String getTipo() {
+        return extension.toUpperCase();
     }
 
-    public long   getTamano()          { return tamano; }
-    public void   setTamano(long t)    { this.tamano = t; }
-    public String getTipoRaw()         { return tipo; }
-    public void   setTipoRaw(String t) { this.tipo = t; }
+    /**
+     * Calcula y devuelve el tamaño en un formato legible (B, KB, MB).
+     */
+    @Override
+    public String getTamanoFormateado() {
+        if (tamano < 1024) return tamano + " B";
+        if (tamano < 1024 * 1024) return String.format("%.1f KB", tamano / 1024.0);
+        return String.format("%.1f MB", tamano / (1024.0 * 1024.0));
+    }
+
+    public long getTamano() { return tamano; }
 }

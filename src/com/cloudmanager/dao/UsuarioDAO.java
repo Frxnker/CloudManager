@@ -3,35 +3,41 @@ package com.cloudmanager.dao;
 import java.sql.*;
 
 /**
- * DAO de la tabla Usuarios.
- * Todas las operaciones van directamente a MySQL — sin colecciones en memoria.
+ * Data Access Object (DAO) para la gestión de usuarios en la base de datos.
+ * Maneja las operaciones de registro y autenticación.
  */
 public class UsuarioDAO {
 
     /**
-     * Intenta iniciar sesión comparando nombre+password directamente en la BD.
-     * @return id del usuario si las credenciales son correctas, -1 si fallan.
+     * Intenta autenticar a un usuario en el sistema.
+     * @param nombre Nombre de usuario o email.
+     * @param password Contraseña en texto plano.
+     * @return El ID del usuario si es exitoso, -1 si falla.
      */
     public int login(String nombre, String password) {
-        String sql = "SELECT id FROM Usuarios WHERE nombre = ? AND password = ?";
+        String sql = "SELECT id FROM Usuarios WHERE (nombre = ? OR email = ?) AND password = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, nombre.trim());
-            ps.setString(2, password);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) return rs.getInt("id");
+            ps.setString(1, nombre);
+            ps.setString(2, nombre);
+            ps.setString(3, password);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt("id");
+            }
         } catch (SQLException e) {
-            System.err.println("[UsuarioDAO.login] " + e.getMessage());
+            e.printStackTrace();
         }
         return -1;
     }
 
     /**
-     * Registra un nuevo usuario en la BD.
-     * @return true si se insertó correctamente.
+     * Registra un nuevo usuario en la base de datos.
+     * @param nombre Nombre de usuario único.
+     * @param email Correo electrónico único.
+     * @param password Contraseña elegida.
+     * @return true si el registro fue exitoso, false si el usuario/email ya existe.
      */
     public boolean registrar(String nombre, String email, String password) {
-        // Comprobar que el nombre no existe ya
         if (existeNombre(nombre)) return false;
 
         String sql = "INSERT INTO Usuarios (nombre, email, password) VALUES (?, ?, ?)";
@@ -43,40 +49,24 @@ public class UsuarioDAO {
             ps.executeUpdate();
             return true;
         } catch (SQLException e) {
-            System.err.println("[UsuarioDAO.registrar] " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
     }
 
     /**
-     * Comprueba si un nombre de usuario ya existe en la BD.
+     * Verifica si un nombre de usuario ya está registrado.
      */
-    public boolean existeNombre(String nombre) {
-        String sql = "SELECT COUNT(*) FROM Usuarios WHERE nombre = ?";
+    private boolean existeNombre(String nombre) {
+        String sql = "SELECT id FROM Usuarios WHERE nombre = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, nombre.trim());
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) return rs.getInt(1) > 0;
+            ps.setString(1, nombre);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         } catch (SQLException e) {
-            System.err.println("[UsuarioDAO.existeNombre] " + e.getMessage());
+            return false;
         }
-        return false;
-    }
-
-    /**
-     * Obtiene el nombre de usuario por ID.
-     */
-    public String getNombre(int id) {
-        String sql = "SELECT nombre FROM Usuarios WHERE id = ?";
-        try (Connection conn = DBConexion.get();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) return rs.getString("nombre");
-        } catch (SQLException e) {
-            System.err.println("[UsuarioDAO.getNombre] " + e.getMessage());
-        }
-        return "Unknown";
     }
 }

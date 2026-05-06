@@ -1,24 +1,23 @@
 package com.cloudmanager.model;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDateTime;
 
 /**
- * Carpeta: puede contener otros Elementos (Documentos, otras Carpetas, EnlacesExternos).
+ * Representa un contenedor de archivos en el sistema.
  */
 public class Carpeta extends Elemento {
 
-    private List<Elemento> elementos;
-
-    public Carpeta(int id, String nombre, String propietario, boolean favorito, boolean eliminado) {
-        super(id, nombre, propietario, favorito, eliminado);
-        this.elementos = new ArrayList<>();
+    public Carpeta(int id, String nombre, LocalDateTime fecha) {
+        super(id, nombre, fecha);
     }
 
-    @Override public String getTipo()             { return "Folder"; }
-    @Override public String getTamanoFormateado() { return elementos.size() + " items"; }
+    @Override
+    public String getTipo() {
+        return "Carpeta";
+    }
 
-    public void      agregar(Elemento e)  { elementos.add(e); }
-    public void      eliminar(Elemento e) { elementos.remove(e); }
-    public List<Elemento> getElementos()  { return elementos; }
+    @Override
+    public String getTamanoFormateado() {
+        return "--"; // Las carpetas no muestran tamaño individual
+    }
 }

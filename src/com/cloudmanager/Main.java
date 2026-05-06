@@ -3,8 +3,14 @@ package com.cloudmanager;
 import com.cloudmanager.gui.RegistroGUI;
 import javax.swing.SwingUtilities;
 
+/**
+ * Clase principal que arranca la aplicación CloudManager.
+ */
 public class Main {
 
+    /**
+     * Punto de entrada principal. Inicia la interfaz de registro en el hilo de Swing.
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             RegistroGUI ventanaRegistro = new RegistroGUI();
