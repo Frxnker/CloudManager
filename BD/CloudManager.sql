@@ -1,0 +1,40 @@
+DROP DATABASE IF EXISTS programacion;
+CREATE DATABASE programacion;
+USE programacion;
+
+CREATE TABLE Usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE Archivos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(255) NOT NULL,
+    tipo VARCHAR(50) NOT NULL,
+    tamaño BIGINT NOT NULL,
+    fecha_subida DATETIME NOT NULL,
+    usuario_id INT,
+    FOREIGN KEY (usuario_id) REFERENCES Usuarios(id)
+);
+
+CREATE TABLE Carpetas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(255) NOT NULL,
+    fecha_creacion DATETIME NOT NULL,
+    usuario_id INT,
+    FOREIGN KEY (usuario_id) REFERENCES Usuarios(id)
+);
+
+CREATE TABLE Compartidos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    archivo_id INT,
+    carpeta_id INT,
+    usuario_id INT,
+    fecha_compartido DATETIME NOT NULL,
+    FOREIGN KEY (archivo_id) REFERENCES Archivos(id),
+    FOREIGN KEY (carpeta_id) REFERENCES Carpetas(id),
+    FOREIGN KEY (usuario_id) REFERENCES Usuarios(id)
+);
+
