@@ -31,7 +31,7 @@ public abstract class Elemento {
     public abstract String getTipo();
 
     /** Devuelve el tamaño formateado (o "—" si no aplica). */
-    public abstract String getTamañoFormateado();
+    public abstract String getTamanoFormateado();
 
     // ── Getters / Setters ─────────────────────────────────────────────────────
 

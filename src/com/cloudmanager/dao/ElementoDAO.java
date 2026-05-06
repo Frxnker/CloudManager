@@ -23,7 +23,7 @@ public class ElementoDAO {
             String.valueOf(usuarioId),
             rs.getString("tipo"),
             null,
-            rs.getLong("tamaño"),
+            rs.getLong("tamano"),
             rs.getBoolean("favorito"),
             rs.getBoolean("eliminado")
         );
@@ -49,19 +49,20 @@ public class ElementoDAO {
     // ARCHIVOS
     // ─────────────────────────────────────────────────────────────────────────
 
-    public int guardarArchivo(String nombre, String tipo, long tamaño, int usuarioId) {
-        String sql = "INSERT INTO Archivos (nombre, tipo, tamaño, fecha_subida, usuario_id, favorito, eliminado) " +
+    public int guardarArchivo(String nombre, String tipo, long tamano, int usuarioId) {
+        String sql = "INSERT INTO Archivos (nombre, tipo, tamano, fecha_subida, usuario_id, favorito, eliminado) " +
                      "VALUES (?, ?, ?, NOW(), ?, 0, 0)";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, nombre);
             ps.setString(2, tipo);
-            ps.setLong(3, tamaño);
+            ps.setLong(3, tamano);
             ps.setInt(4, usuarioId);
             ps.executeUpdate();
             ResultSet keys = ps.getGeneratedKeys();
             if (keys.next()) return keys.getInt(1);
         } catch (SQLException e) {
+            e.printStackTrace();
             System.err.println("[ElementoDAO.guardarArchivo] " + e.getMessage());
         }
         return -1;
@@ -82,6 +83,7 @@ public class ElementoDAO {
                 lista.add(mapDocumento(rs, usuarioId));
             }
         } catch (SQLException e) {
+            e.printStackTrace();
             System.err.println("[ElementoDAO.listarArchivos] " + e.getMessage());
         }
         return lista;
@@ -102,6 +104,7 @@ public class ElementoDAO {
                 lista.add(mapDocumento(rs, usuarioId));
             }
         } catch (SQLException e) {
+            e.printStackTrace();
             System.err.println("[ElementoDAO.buscarArchivos] " + e.getMessage());
         }
         return lista;
@@ -159,6 +162,7 @@ public class ElementoDAO {
             ResultSet keys = ps.getGeneratedKeys();
             if (keys.next()) return keys.getInt(1);
         } catch (SQLException e) {
+            e.printStackTrace();
             System.err.println("[ElementoDAO.guardarCarpeta] " + e.getMessage());
         }
         return -1;
@@ -179,6 +183,7 @@ public class ElementoDAO {
                 lista.add(mapCarpeta(rs, usuarioId));
             }
         } catch (SQLException e) {
+            e.printStackTrace();
             System.err.println("[ElementoDAO.listarCarpetas] " + e.getMessage());
         }
         return lista;

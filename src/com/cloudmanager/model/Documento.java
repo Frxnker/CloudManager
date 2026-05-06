@@ -8,19 +8,19 @@ public class Documento extends Elemento {
 
     private String extension;   // "pdf", "docx", "jpg", …
     private String rutaFisica;  // ruta absoluta al archivo en storage/
-    private long   tamaño;      // bytes
+    private long   tamano;      // bytes
 
     public Documento(int id, String nombre, String propietario,
-                     String extension, String rutaFisica, long tamaño,
+                     String extension, String rutaFisica, long tamano,
                      boolean favorito, boolean eliminado) {
         super(id, nombre, propietario, favorito, eliminado);
         this.extension  = extension;
         this.rutaFisica = rutaFisica;
-        this.tamaño     = tamaño;
+        this.tamano     = tamano;
     }
 
     @Override public String getTipo()             { return extension.toUpperCase(); }
-    @Override public String getTamañoFormateado() { return fmtBytes(tamaño); }
+    @Override public String getTamanoFormateado() { return fmtBytes(tamano); }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -38,6 +38,6 @@ public class Documento extends Elemento {
     public String getRutaFisica()            { return rutaFisica; }
     public void   setRutaFisica(String r)    { this.rutaFisica = r; }
 
-    public long   getTamaño()               { return tamaño; }
-    public void   setTamaño(long t)         { this.tamaño = t; }
+    public long   getTamano()               { return tamano; }
+    public void   setTamano(long t)         { this.tamano = t; }
 }

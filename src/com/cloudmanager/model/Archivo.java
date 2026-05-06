@@ -6,17 +6,17 @@ package com.cloudmanager.model;
  */
 public class Archivo extends Elemento {
 
-    private long   tamaño;
+    private long   tamano;
     private String tipo;      // MIME simplificado o extensión
 
-    public Archivo(int id, String nombre, String propietario, long tamaño, String tipo) {
+    public Archivo(int id, String nombre, String propietario, long tamano, String tipo) {
         super(id, nombre, propietario);
-        this.tamaño = tamaño;
+        this.tamano = tamano;
         this.tipo   = tipo;
     }
 
     @Override public String getTipo()             { return tipo; }
-    @Override public String getTamañoFormateado() { return fmtBytes(tamaño); }
+    @Override public String getTamanoFormateado() { return fmtBytes(tamano); }
 
     private static String fmtBytes(long b) {
         if (b < 1024)         return b + " B";
@@ -24,8 +24,8 @@ public class Archivo extends Elemento {
         return                       String.format("%.1f MB", b / (1024.0 * 1024));
     }
 
-    public long   getTamaño()          { return tamaño; }
-    public void   setTamaño(long t)    { this.tamaño = t; }
+    public long   getTamano()          { return tamano; }
+    public void   setTamano(long t)    { this.tamano = t; }
     public String getTipoRaw()         { return tipo; }
     public void   setTipoRaw(String t) { this.tipo = t; }
 }

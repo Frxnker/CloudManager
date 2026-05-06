@@ -13,7 +13,7 @@ public class EnlaceExterno extends Elemento {
     }
 
     @Override public String getTipo()             { return "Link"; }
-    @Override public String getTamañoFormateado() { return "—"; }
+    @Override public String getTamanoFormateado() { return "—"; }
 
     public String getUrl()          { return url; }
     public void   setUrl(String u)  { this.url = u; }

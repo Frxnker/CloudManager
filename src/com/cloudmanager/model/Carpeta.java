@@ -16,7 +16,7 @@ public class Carpeta extends Elemento {
     }
 
     @Override public String getTipo()             { return "Folder"; }
-    @Override public String getTamañoFormateado() { return elementos.size() + " items"; }
+    @Override public String getTamanoFormateado() { return elementos.size() + " items"; }
 
     public void      agregar(Elemento e)  { elementos.add(e); }
     public void      eliminar(Elemento e) { elementos.remove(e); }
