@@ -272,14 +272,13 @@ public class RegistroGUI extends JFrame {
         String user = loginUser.getText().trim();
         String pass = new String(loginPass.getPassword());
 
-        // Validación de campos vacíos / placeholder
         if (user.isEmpty() || user.equals("Username or email") ||
             pass.isEmpty() || pass.equals("Password")) {
             warn("Please fill in all fields."); return;
         }
 
-        // Verificar credenciales
-        if (!dao.login(user, pass)) {
+        int userId = dao.login(user, pass);
+        if (userId < 0) {
             warn("Incorrect username or password.");
             loginPass.setText("");
             loginPass.setEchoChar((char) 0);
@@ -288,8 +287,7 @@ public class RegistroGUI extends JFrame {
             return;
         }
 
-        // Credenciales correctas — abrir ventana principal
-        new CloudManagerGUI(user).setVisible(true);
+        new CloudManagerGUI(user, userId).setVisible(true);
         dispose();
     }
 
@@ -299,7 +297,6 @@ public class RegistroGUI extends JFrame {
         String pass    = new String(regPass.getPassword());
         String confirm = new String(regPassConfirm.getPassword());
 
-        // Validación de campos vacíos / placeholder
         if (user.isEmpty()  || user.equals("Your username") ||
             email.isEmpty() || email.equals("your@email.com") ||
             pass.equals("Password (min. 8 characters)") ||
@@ -309,18 +306,15 @@ public class RegistroGUI extends JFrame {
         if (!pass.equals(confirm)) { warn("Passwords do not match."); return; }
         if (pass.length() < 8)    { warn("Password must be at least 8 characters."); return; }
 
-        // Intentar registro
         if (!dao.registrar(user, email, pass)) {
-            warn("The username \"" + user + "\" is already taken. Choose another."); return;
+            warn("The username \"" + user + "\" is already taken."); return;
         }
 
-        // Registro exitoso → volver al login con el nombre prellenado
         JOptionPane.showMessageDialog(this,
-            "Account created successfully! You can now sign in.",
+            "Account created! You can now sign in.",
             "Welcome", JOptionPane.INFORMATION_MESSAGE);
         modoLogin = true;
         renderForm();
-        // Prellenar el campo de usuario con el recién registrado
         loginUser.setText(user);
         loginUser.setForeground(Theme.TEXT);
     }

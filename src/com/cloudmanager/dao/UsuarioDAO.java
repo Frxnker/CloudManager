@@ -1,49 +1,82 @@
 package com.cloudmanager.dao;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.sql.*;
 
 /**
- * DAO de usuarios en memoria.
- * Cuando haya BD, se sustituye el HashMap por consultas SQL.
+ * DAO de la tabla Usuarios.
+ * Todas las operaciones van directamente a MySQL — sin colecciones en memoria.
  */
 public class UsuarioDAO {
 
-    // Almacén en memoria: username (minúsculas) → contraseña
-    private static final Map<String, String> usuarios = new HashMap<>();
-
-    // Usuario de demostración precargado
-    static {
-        usuarios.put("admin", "admin123");
+    /**
+     * Intenta iniciar sesión comparando nombre+password directamente en la BD.
+     * @return id del usuario si las credenciales son correctas, -1 si fallan.
+     */
+    public int login(String nombre, String password) {
+        String sql = "SELECT id FROM Usuarios WHERE nombre = ? AND password = ?";
+        try (Connection conn = DBConexion.get();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, nombre.trim());
+            ps.setString(2, password);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) return rs.getInt("id");
+        } catch (SQLException e) {
+            System.err.println("[UsuarioDAO.login] " + e.getMessage());
+        }
+        return -1;
     }
 
     /**
-     * Intenta iniciar sesión.
-     * @return true si las credenciales son correctas.
+     * Registra un nuevo usuario en la BD.
+     * @return true si se insertó correctamente.
      */
-    public boolean login(String username, String password) {
-        if (username == null || password == null) return false;
-        String stored = usuarios.get(username.trim().toLowerCase());
-        return stored != null && stored.equals(password);
+    public boolean registrar(String nombre, String email, String password) {
+        // Comprobar que el nombre no existe ya
+        if (existeNombre(nombre)) return false;
+
+        String sql = "INSERT INTO Usuarios (nombre, email, password) VALUES (?, ?, ?)";
+        try (Connection conn = DBConexion.get();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, nombre.trim());
+            ps.setString(2, email.trim());
+            ps.setString(3, password);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.err.println("[UsuarioDAO.registrar] " + e.getMessage());
+            return false;
+        }
     }
 
     /**
-     * Registra un nuevo usuario.
-     * @return true si se creó correctamente, false si el usuario ya existe.
+     * Comprueba si un nombre de usuario ya existe en la BD.
      */
-    public boolean registrar(String username, String email, String password) {
-        if (username == null || username.isBlank()) return false;
-        String key = username.trim().toLowerCase();
-        if (usuarios.containsKey(key)) return false;   // ya existe
-        usuarios.put(key, password);
-        return true;
+    public boolean existeNombre(String nombre) {
+        String sql = "SELECT COUNT(*) FROM Usuarios WHERE nombre = ?";
+        try (Connection conn = DBConexion.get();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, nombre.trim());
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) return rs.getInt(1) > 0;
+        } catch (SQLException e) {
+            System.err.println("[UsuarioDAO.existeNombre] " + e.getMessage());
+        }
+        return false;
     }
 
     /**
-     * Comprueba si un nombre de usuario ya está registrado.
+     * Obtiene el nombre de usuario por ID.
      */
-    public boolean existeUsuario(String username) {
-        if (username == null) return false;
-        return usuarios.containsKey(username.trim().toLowerCase());
+    public String getNombre(int id) {
+        String sql = "SELECT nombre FROM Usuarios WHERE id = ?";
+        try (Connection conn = DBConexion.get();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) return rs.getString("nombre");
+        } catch (SQLException e) {
+            System.err.println("[UsuarioDAO.getNombre] " + e.getMessage());
+        }
+        return "Unknown";
     }
 }

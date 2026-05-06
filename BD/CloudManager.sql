@@ -38,3 +38,5 @@ CREATE TABLE Compartidos (
     FOREIGN KEY (usuario_id) REFERENCES Usuarios(id)
 );
 
+SELECT * FROM Usuarios;
+
