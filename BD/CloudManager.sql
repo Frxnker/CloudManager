@@ -13,9 +13,11 @@ CREATE TABLE Archivos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
     tipo VARCHAR(50) NOT NULL,
-    tamaño BIGINT NOT NULL,
+    tamano BIGINT NOT NULL,
     fecha_subida DATETIME NOT NULL,
     usuario_id INT,
+    favorito TINYINT(1) NOT NULL DEFAULT 0,
+    eliminado TINYINT(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (usuario_id) REFERENCES Usuarios(id)
 );
 
@@ -24,6 +26,8 @@ CREATE TABLE Carpetas (
     nombre VARCHAR(255) NOT NULL,
     fecha_creacion DATETIME NOT NULL,
     usuario_id INT,
+    favorito TINYINT(1) NOT NULL DEFAULT 0,
+    eliminado TINYINT(1) NOT NULL DEFAULT 0,
     FOREIGN KEY (usuario_id) REFERENCES Usuarios(id)
 );
 
@@ -37,6 +41,3 @@ CREATE TABLE Compartidos (
     FOREIGN KEY (carpeta_id) REFERENCES Carpetas(id),
     FOREIGN KEY (usuario_id) REFERENCES Usuarios(id)
 );
-
-SELECT * FROM Usuarios;
-
