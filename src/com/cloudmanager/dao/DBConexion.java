@@ -23,4 +23,16 @@ public class DBConexion {
     public static Connection get() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASS);
     }
+
+    /**
+     * Verifica si la base de datos está accesible.
+     * @return true si se puede establecer conexión, false en caso contrario.
+     */
+    public static boolean estaDisponible() {
+        try (Connection conn = get()) {
+            return conn != null && !conn.isClosed();
+        } catch (SQLException e) {
+            return false;
+        }
+    }
 }
