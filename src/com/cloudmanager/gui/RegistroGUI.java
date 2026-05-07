@@ -2,6 +2,7 @@ package com.cloudmanager.gui;
 
 import com.cloudmanager.dao.UsuarioDAO;
 import com.cloudmanager.ui.Theme;
+import com.cloudmanager.gui.AlertDialog;
 
 import javax.swing.*;
 import javax.swing.border.*;
@@ -214,7 +215,7 @@ public class RegistroGUI extends JFrame {
             return;
         }
 
-        JOptionPane.showMessageDialog(this, "¡Cuenta creada! Ya puedes iniciar sesión.");
+        AlertDialog.showInfo(this, "¡Cuenta creada! Ya puedes iniciar sesión.");
         modoLogin = true;
         renderForm();
         loginUser.setText(user);
@@ -308,8 +309,8 @@ public class RegistroGUI extends JFrame {
         return b;
     }
 
-    // Muestra un mensaje de advertencia en un cuadro de diálogo
+    // Muestra un mensaje de advertencia con el estilo del programa
     private void warn(String msg) {
-        JOptionPane.showMessageDialog(this, msg, "Aviso", JOptionPane.WARNING_MESSAGE);
+        AlertDialog.showWarning(this, msg);
     }
 }

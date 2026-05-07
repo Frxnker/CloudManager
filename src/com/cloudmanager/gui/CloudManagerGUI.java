@@ -3,6 +3,7 @@ package com.cloudmanager.gui;
 import com.cloudmanager.dao.ElementoDAO;
 import com.cloudmanager.model.*;
 import com.cloudmanager.ui.Theme;
+import com.cloudmanager.gui.AlertDialog;
 
 import javax.swing.*;
 import javax.swing.border.*;
@@ -542,7 +543,7 @@ public class CloudManagerGUI extends JFrame {
         String type = (String) modeloTabla.getValueAt(row, 1);
         String name = (String) modeloTabla.getValueAt(row, 2);
 
-        if (JOptionPane.showConfirmDialog(this, "¿Eliminar permanentemente este elemento?") != JOptionPane.YES_OPTION) return;
+        if (!AlertDialog.showConfirm(this, "¿Eliminar permanentemente este elemento?")) return;
 
         if (type.equals("FOLDER")) dao.eliminarCarpetaFisica(id);
         else {
@@ -561,7 +562,7 @@ public class CloudManagerGUI extends JFrame {
 
     // Cierra la sesión actual y vuelve a la pantalla de login
     private void cerrarSesion() {
-        if (JOptionPane.showConfirmDialog(this, "¿Cerrar sesión?") == JOptionPane.YES_OPTION) {
+        if (AlertDialog.showConfirm(this, "¿Cerrar sesión?")) {
             new RegistroGUI().setVisible(true); dispose();
         }
     }
@@ -615,6 +616,6 @@ public class CloudManagerGUI extends JFrame {
     }
 
     private void warn(String msg) { 
-        JOptionPane.showMessageDialog(this, msg); 
+        AlertDialog.showWarning(this, msg);
     }
 }

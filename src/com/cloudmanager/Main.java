@@ -1,8 +1,8 @@
 package com.cloudmanager;
 
 import com.cloudmanager.dao.DBConexion;
+import com.cloudmanager.gui.AlertDialog;
 import com.cloudmanager.gui.RegistroGUI;
-import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 /**
@@ -16,11 +16,9 @@ public class Main {
     public static void main(String[] args) {
         // Si la base de datos no está disponible, avisar al usuario y no iniciar la aplicación.
         if (!DBConexion.estaDisponible()) {
-            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
+            SwingUtilities.invokeLater(() -> AlertDialog.showError(
                     null,
-                    "No se puede conectar con la base de datos. Comprueba que el contenedor MySQL esté iniciado.",
-                    "Error de conexión",
-                    JOptionPane.ERROR_MESSAGE
+                    "No se puede conectar con la base de datos. Comprueba que el contenedor MySQL esté iniciado."
             ));
             return;
         }
