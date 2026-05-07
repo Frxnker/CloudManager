@@ -2,7 +2,6 @@ package com.cloudmanager.gui;
 
 import com.cloudmanager.dao.UsuarioDAO;
 import com.cloudmanager.ui.Theme;
-import com.cloudmanager.gui.AlertDialog;
 
 import javax.swing.*;
 import javax.swing.border.*;
