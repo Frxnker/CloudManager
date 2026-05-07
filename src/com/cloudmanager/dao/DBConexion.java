@@ -10,7 +10,7 @@ import java.sql.SQLException;
  */
 public class DBConexion {
 
-    // Configuración de la base de datos (puerto 3307 según entorno del usuario)
+    // Configuración de la base de datos
     private static final String URL  = "jdbc:mysql://localhost:3307/programacion";
     private static final String USER = "daw1b";
     private static final String PASS = "Daw1B$";

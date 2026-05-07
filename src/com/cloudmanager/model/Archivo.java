@@ -15,6 +15,7 @@ public class Archivo extends Elemento {
         this.tamano = tamano;
     }
 
+    // El tipo se determina por la extensión del archivo
     @Override
     public String getTipo() {
         return extension.toUpperCase();
@@ -30,5 +31,7 @@ public class Archivo extends Elemento {
         return String.format("%.1f MB", tamano / (1024.0 * 1024.0));
     }
 
-    public long getTamano() { return tamano; }
+    public long getTamano() { 
+        return tamano; 
+    }
 }

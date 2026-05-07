@@ -18,6 +18,8 @@ public class ElementoDAO {
      * @param seccion Nombre de la sección ("Papelera", "Favoritos", etc.).
      * @return Lista de objetos Elemento (Archivos o Carpetas).
      */
+
+    // Según la sección, aplicar diferentes filtros al listar los elementos
     public List<Elemento> listarSeccion(int usuarioId, String seccion) {
         List<Elemento> lista = new ArrayList<>();
         boolean soloFavoritos = seccion.equals("Favoritos");

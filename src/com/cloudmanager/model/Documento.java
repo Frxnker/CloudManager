@@ -17,11 +17,13 @@ public class Documento extends Elemento {
         this.tamano = tamano;
     }
 
+    // El tipo se determina por la extensión del archivo
     @Override
     public String getTipo() {
         return extension.toUpperCase();
     }
 
+    // Calcula y devuelve el tamaño en un formato legible (B, KB, MB)
     @Override
     public String getTamanoFormateado() {
         if (tamano < 1024) return tamano + " B";

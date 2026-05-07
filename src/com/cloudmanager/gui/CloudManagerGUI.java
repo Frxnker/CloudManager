@@ -20,22 +20,22 @@ import java.util.List;
  */
 public class CloudManagerGUI extends JFrame {
 
-    // ── Estado ────────────────────────────────────────────────────────────────
-    private final String     usuario;
-    private final int        usuarioId;
+    // Estado
+    private final String usuario;
+    private final int usuarioId;
     private final ElementoDAO dao;
-    private final Path       storageDir;
-    private String           seccionActual = "Todos los archivos";
+    private final Path storageDir;
+    private String seccionActual = "Todos los archivos";
 
-    // ── Componentes UI ────────────────────────────────────────────────────────
+    // Componentes UI
     private DefaultTableModel modeloTabla;
-    private JTable            tabla;
-    private JLabel     statusLabel, seccionLabel;
+    private JTable tabla;
+    private JLabel statusLabel, seccionLabel;
     private JTextField searchField;
-    private JPanel     sidebarPanel, buttonsPanel, centerCard;
+    private JPanel sidebarPanel, buttonsPanel, centerCard;
 
-    private static final DateTimeFormatter FMT =
-        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    // Formato de fecha para mostrar en la tabla
+    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     /**
      * Constructor principal. Configura la ventana y carga los datos iniciales.
@@ -133,8 +133,7 @@ public class CloudManagerGUI extends JFrame {
         repaint();
     }
 
-    // ── Sidebar (Barra Lateral) ──────────────────────────────────────────────
-
+    // Barra Lateral
     private JPanel sidebar() {
         sidebarPanel = new JPanel();
         sidebarPanel.setLayout(new BoxLayout(sidebarPanel, BoxLayout.Y_AXIS));
@@ -146,6 +145,7 @@ public class CloudManagerGUI extends JFrame {
         return sidebarPanel;
     }
 
+    // Renderiza los elementos de navegación en la barra lateral, destacando el activo
     private void renderSidebar() {
         sidebarPanel.removeAll();
         
@@ -183,6 +183,7 @@ public class CloudManagerGUI extends JFrame {
         sidebarPanel.add(btnOut);
     }
 
+    // Crea un botón de navegación para la barra lateral
     private JPanel navItem(String name, boolean active) {
         JPanel item = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 12));
         item.setOpaque(true);
@@ -193,6 +194,7 @@ public class CloudManagerGUI extends JFrame {
         item.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
         item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         
+        // Contraste de texto mejorado para modo noche
         JLabel lbl = new JLabel(name);
         lbl.setFont(active ? Theme.F_BOLD : Theme.F_BASE);
         
@@ -218,8 +220,7 @@ public class CloudManagerGUI extends JFrame {
         return item;
     }
 
-    // ── Top Bar (Buscador) ───────────────────────────────────────────────────
-
+    // Buscador
     private JPanel topBar() {
         JPanel bar = new JPanel(new BorderLayout());
         bar.setBackground(Theme.bgWhite());
@@ -262,8 +263,7 @@ public class CloudManagerGUI extends JFrame {
         return bar;
     }
 
-    // ── Content Area (Tabla de archivos) ─────────────────────────────────────
-
+    // Área de Contenido
     private JPanel content() {
         JPanel p = new JPanel(new BorderLayout());
         p.setBackground(Theme.bgWhite());
@@ -289,8 +289,7 @@ public class CloudManagerGUI extends JFrame {
         return p;
     }
 
-    // ── Configuración ────────────────────────────────────────────────────────
-
+    // Configuración
     private void showSettings() {
         centerCard.removeAll();
         JPanel p = new JPanel();
@@ -339,8 +338,7 @@ public class CloudManagerGUI extends JFrame {
         return row;
     }
 
-    // ── Gestión de la Tabla ──────────────────────────────────────────────────
-
+    // Gestión de la Tabla
     private void updateActionButtons() {
         if (buttonsPanel == null) return;
         buttonsPanel.removeAll();
@@ -413,6 +411,7 @@ public class CloudManagerGUI extends JFrame {
         return scroll;
     }
 
+    // Oculta columnas que solo se usan para lógica interna (ID y tipo de item)
     private void hideCol(int col) {
         tabla.getColumnModel().getColumn(col).setMinWidth(0);
         tabla.getColumnModel().getColumn(col).setMaxWidth(0);
@@ -427,6 +426,7 @@ public class CloudManagerGUI extends JFrame {
         poblarTabla(dao.listarSeccion(usuarioId, seccionActual));
     }
 
+    // Cierra la sesión actual y vuelve a la pantalla de login
     private void poblarTabla(List<Elemento> lista) {
         if (modeloTabla == null) return;
         modeloTabla.setRowCount(0);
@@ -445,6 +445,7 @@ public class CloudManagerGUI extends JFrame {
         status(lista.size() + " elementos en " + seccionActual);
     }
 
+    // Barra de Estado
     private JPanel statusBar() {
         JPanel bar = new JPanel(new BorderLayout());
         bar.setBackground(Theme.bgWhite());
@@ -456,8 +457,7 @@ public class CloudManagerGUI extends JFrame {
         return bar;
     }
 
-    // ── ACCIONES (Subir, Borrar, Renombrar, etc.) ────────────────────────────
-
+    // Acciones (Subir, Borrar, Renombrar, etc.)
     private void doUpload() {
         JFileChooser fc = new JFileChooser();
         if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
@@ -474,6 +474,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Crea una nueva carpeta para el usuario
     private void doNewFolder() {
         String name = JOptionPane.showInputDialog(this, "Nombre de la carpeta:");
         if (name == null || name.isBlank()) return;
@@ -481,6 +482,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Alterna el estado de favorito del elemento seleccionado
     private void doToggleFavorite() {
         int row = tabla.getSelectedRow();
         if (row < 0) return;
@@ -493,6 +495,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Renombra el elemento seleccionado, solicitando el nuevo nombre al usuario
     private void doRename() {
         int row = tabla.getSelectedRow();
         if (row < 0) return;
@@ -507,6 +510,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Elimina el elemento seleccionado
     private void doDelete() {
         int row = tabla.getSelectedRow();
         if (row < 0) return;
@@ -518,6 +522,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Elimina el elemento seleccionado de forma permanente, borrando también el archivo físico si es un archivo
     private void doRestore() {
         int row = tabla.getSelectedRow();
         if (row < 0) return;
@@ -529,6 +534,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Elimina el elemento seleccionado de forma permanente, borrando también el archivo físico si es un archivo
     private void doPermanentDelete() {
         int row = tabla.getSelectedRow();
         if (row < 0) return;
@@ -546,20 +552,21 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Realiza una búsqueda en la sección actual usando el texto del campo de búsqueda
     private void doSearch() {
         String q = searchField.getText();
         if (q.equals("Buscar archivos…")) q = "";
         poblarTabla(dao.buscar(usuarioId, q));
     }
 
+    // Cierra la sesión actual y vuelve a la pantalla de login
     private void cerrarSesion() {
         if (JOptionPane.showConfirmDialog(this, "¿Cerrar sesión?") == JOptionPane.YES_OPTION) {
             new RegistroGUI().setVisible(true); dispose();
         }
     }
 
-    // ── Estilos de Botones y Componentes ─────────────────────────────────────
-
+    // Estilos de Botones y Componentes
     private JButton actionBtn(String text, Color bg, Color fg, ActionListener al) {
         JButton b = new JButton(text);
         b.setFont(Theme.F_SM);
@@ -602,6 +609,12 @@ public class CloudManagerGUI extends JFrame {
         return b;
     }
 
-    private void status(String msg) { if (statusLabel != null) statusLabel.setText(msg); }
-    private void warn(String msg) { JOptionPane.showMessageDialog(this, msg); }
+    // Métodos de utilidad para mostrar mensajes de estado y advertencias al usuario
+    private void status(String msg) { 
+        if (statusLabel != null) statusLabel.setText(msg); 
+    }
+
+    private void warn(String msg) { 
+        JOptionPane.showMessageDialog(this, msg); 
+    }
 }

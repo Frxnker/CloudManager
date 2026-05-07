@@ -15,6 +15,7 @@ import java.awt.event.*;
  */
 public class RegistroGUI extends JFrame {
 
+    // Estado actual del formulario (true = Login, false = Registro)
     private boolean modoLogin = true;
     private final UsuarioDAO dao = new UsuarioDAO();
 
@@ -77,7 +78,7 @@ public class RegistroGUI extends JFrame {
         p.add(tagline);
         p.add(Box.createVerticalGlue());
 
-        JLabel ver = new JLabel("v0.8 Beta");
+        JLabel ver = new JLabel("v0.9 Beta");
         ver.setFont(Theme.F_XS);
         ver.setForeground(new Color(120, 120, 120));
         ver.setAlignmentX(LEFT_ALIGNMENT);
@@ -151,6 +152,7 @@ public class RegistroGUI extends JFrame {
             formCard.add(fieldGroup("Confirmar contraseña", regPassConfirm));
         }
 
+        // Espacio antes del botón de submit
         formCard.add(Box.createVerticalStrut(24));
 
         JButton submit = submitButton(heading);
@@ -167,8 +169,7 @@ public class RegistroGUI extends JFrame {
         rightPanel.repaint();
     }
 
-    // ── Lógica de Negocio (Eventos) ──────────────────────────────
-
+    // Lógica de Login y Registro
     private void doLogin() {
         String user = loginUser.getText().trim();
         String pass = new String(loginPass.getPassword());
@@ -188,6 +189,7 @@ public class RegistroGUI extends JFrame {
         dispose();
     }
 
+    // Lógica de registro con validaciones básicas y manejo de errores
     private void doRegistro() {
         String user = regUser.getText().trim();
         String email = regEmail.getText().trim();
@@ -219,8 +221,7 @@ public class RegistroGUI extends JFrame {
         loginUser.setForeground(Theme.text());
     }
 
-    // ── Helpers de UI Estilizados ────────────────────────────────
-
+    // Métodos auxiliares para crear campos con placeholder, botones estilizados y mostrar advertencias
     private JPanel fieldGroup(String labelText, JComponent field) {
         JPanel g = new JPanel();
         g.setLayout(new BoxLayout(g, BoxLayout.Y_AXIS));
@@ -252,6 +253,7 @@ public class RegistroGUI extends JFrame {
         return f;
     }
 
+    // Aplica estilos comunes a los campos de texto, incluyendo el comportamiento del placeholder
     private void styleInput(JTextField f, String ph, boolean isPassword) {
         f.setFont(Theme.F_BASE);
         f.setBackground(Theme.bg());
@@ -292,6 +294,7 @@ public class RegistroGUI extends JFrame {
         });
     }
 
+    // Crea un botón de acción con estilos personalizados
     private JButton submitButton(String text) {
         JButton b = new JButton(text);
         b.setFont(Theme.F_BOLD);
@@ -305,6 +308,7 @@ public class RegistroGUI extends JFrame {
         return b;
     }
 
+    // Muestra un mensaje de advertencia en un cuadro de diálogo
     private void warn(String msg) {
         JOptionPane.showMessageDialog(this, msg, "Aviso", JOptionPane.WARNING_MESSAGE);
     }

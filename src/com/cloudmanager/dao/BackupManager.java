@@ -12,9 +12,11 @@ import java.time.format.DateTimeFormatter;
  */
 public class BackupManager {
 
+    // Directorio donde se almacenarán los backups
     private static final String BACKUP_DIR = "backups";
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
+    // Crear el directorio de backups si no existe
     static {
         try {
             Files.createDirectories(Paths.get(BACKUP_DIR));
@@ -93,12 +95,15 @@ public class BackupManager {
         }
     }
 
+    // Restaura los datos de un fichero específico a la base de datos
     private static void restaurarDesdeFichero(File file) {
+        // Para cada fichero, leer línea por línea e insertar en la base de datos
         UsuarioDAO uDao = new UsuarioDAO();
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
             String line;
             int currentUserId = -1;
 
+            // Leer el fichero línea por línea
             while ((line = br.readLine()) != null) {
                 if (line.startsWith("USER:")) {
                     String[] p = line.substring(5).split("\\|");
@@ -111,6 +116,8 @@ public class BackupManager {
                     // Intentar registrar (si ya existe no hará nada)
                     uDao.registrar(nombre, email, pass);
                     currentUserId = uDao.login(nombre, pass);
+
+                // Si es un archivo o carpeta, insertarlo solo si no existe (para evitar duplicados)
                 } else if (line.startsWith("FILE:") && currentUserId != -1) {
                     String[] p = line.substring(5).split("\\|");
                     if (p.length < 6)
@@ -122,9 +129,12 @@ public class BackupManager {
                     boolean fav = p[4].equals("1");
                     boolean elim = p[5].equals("1");
 
+                    // Insertar solo si no existe para evitar duplicados
                     if (!existeArchivo(currentUserId, nombre)) {
                         insertarArchivoCompleto(nombre, tipo, tamano, fecha, fav, elim, currentUserId);
                     }
+                
+                // Si es una carpeta, hacer lo mismo
                 } else if (line.startsWith("DIR:") && currentUserId != -1) {
                     String[] p = line.substring(4).split("\\|");
                     if (p.length < 4)
@@ -144,6 +154,7 @@ public class BackupManager {
         }
     }
 
+    // Métodos auxiliares para verificar existencia e insertar datos completos (con fecha, favorito, eliminado)
     private static boolean existeArchivo(int uId, String nombre) {
         String sql = "SELECT id FROM Archivos WHERE usuario_id = ? AND nombre = ?";
         try (Connection conn = DBConexion.get();
@@ -158,6 +169,7 @@ public class BackupManager {
         }
     }
 
+    // Similar para carpetas
     private static boolean existeCarpeta(int uId, String nombre) {
         String sql = "SELECT id FROM Carpetas WHERE usuario_id = ? AND nombre = ?";
         try (Connection conn = DBConexion.get();
@@ -172,6 +184,7 @@ public class BackupManager {
         }
     }
 
+    // Métodos para insertar archivos y carpetas con todos los datos (incluyendo fecha, favorito, eliminado)
     private static void insertarArchivoCompleto(String nom, String tip, long tam, LocalDateTime f, boolean fav,
             boolean elim, int uId) {
         String sql = "INSERT INTO Archivos (nombre, tipo, tamano, fecha_subida, favorito, eliminado, usuario_id) VALUES (?,?,?,?,?,?,?)";
@@ -190,6 +203,7 @@ public class BackupManager {
         }
     }
 
+    // Similar para carpetas
     private static void insertarCarpetaCompleta(String nom, LocalDateTime f, boolean fav, boolean elim, int uId) {
         String sql = "INSERT INTO Carpetas (nombre, fecha_creacion, favorito, eliminado, usuario_id) VALUES (?,?,?,?,?)";
         try (Connection conn = DBConexion.get();

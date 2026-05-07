@@ -14,16 +14,24 @@ public class EnlaceExterno extends Elemento {
         this.url = url;
     }
 
+    // El tipo de un enlace externo es siempre "Enlace"
     @Override
     public String getTipo() {
         return "Enlace";
     }
 
+    // Los enlaces externos no tienen un tamaño individual, se muestra como "--"
     @Override
     public String getTamanoFormateado() {
         return "--";
     }
 
-    public String getUrl() { return url; }
-    public void setUrl(String url) { this.url = url; }
+    // Getters y Setters para la URL
+    public String getUrl() {
+         return url; 
+    }
+
+    public void setUrl(String url) { 
+        this.url = url; 
+    }
 }

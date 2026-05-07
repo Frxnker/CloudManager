@@ -15,6 +15,7 @@ public class Main {
         // Cargar backups de ficheros a la base de datos (por si Docker se reinició)
         com.cloudmanager.dao.BackupManager.cargarTodosLosDatos();
 
+        // Iniciar la interfaz gráfica de registro en el hilo de eventos de Swing
         SwingUtilities.invokeLater(() -> {
             RegistroGUI ventanaRegistro = new RegistroGUI();
             ventanaRegistro.setVisible(true);

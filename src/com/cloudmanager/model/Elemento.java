@@ -19,12 +19,28 @@ public abstract class Elemento {
     }
 
     // Getters y Setters
-    public int getId() { return id; }
-    public String getNombre() { return nombre; }
-    public void setNombre(String nombre) { this.nombre = nombre; }
-    public LocalDateTime getFechaCreacion() { return fechaCreacion; }
-    public boolean isFavorito() { return favorito; }
-    public void setFavorito(boolean favorito) { this.favorito = favorito; }
+    public int getId() { 
+        return id; 
+    }
+
+    public String getNombre() { 
+        return nombre; 
+    }
+    public void setNombre(String nombre) { 
+        this.nombre = nombre; 
+    }
+
+    public LocalDateTime getFechaCreacion() { 
+        return fechaCreacion; 
+    }
+    
+    public boolean isFavorito() { 
+        return favorito; 
+    }
+
+    public void setFavorito(boolean favorito) { 
+        this.favorito = favorito; 
+    }
 
     /**
      * Devuelve el tipo de elemento como cadena para la UI.

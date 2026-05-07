@@ -11,13 +11,15 @@ public class Carpeta extends Elemento {
         super(id, nombre, fecha);
     }
 
+    // El tipo de una carpeta es siempre "Carpeta"
     @Override
     public String getTipo() {
         return "Carpeta";
     }
 
+    // Las carpetas no tienen un tamaño individual, se muestra como "--"
     @Override
     public String getTamanoFormateado() {
-        return "--"; // Las carpetas no muestran tamaño individual
+        return "--";
     }
 }

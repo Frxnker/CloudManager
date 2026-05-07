@@ -14,6 +14,8 @@ public class UsuarioDAO {
      * @param password Contraseña en texto plano.
      * @return El ID del usuario si es exitoso, -1 si falla.
      */
+
+    // El login permite usar tanto el nombre de usuario como el email para autenticarse
     public int login(String nombre, String password) {
         String sql = "SELECT id FROM Usuarios WHERE (nombre = ? OR email = ?) AND password = ?";
         try (Connection conn = DBConexion.get();
@@ -37,6 +39,8 @@ public class UsuarioDAO {
      * @param password Contraseña elegida.
      * @return true si el registro fue exitoso, false si el usuario/email ya existe.
      */
+
+    // El registro verifica que el nombre de usuario no exista antes de insertar
     public boolean registrar(String nombre, String email, String password) {
         if (existeNombre(nombre)) return false;
 

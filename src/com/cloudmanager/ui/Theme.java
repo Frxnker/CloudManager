@@ -10,6 +10,7 @@ import java.util.Properties;
  */
 public class Theme {
 
+    // Variable que indica si el modo oscuro está activo o no
     public static boolean darkMode = false;
     private static final String CONFIG_FILE = "config.properties";
 
@@ -44,9 +45,8 @@ public class Theme {
         }
     }
 
-    // ── Métodos Dinámicos de Color ──────────────────────────────
+    // Métodos Dinámicos de Color
     // Devuelven un color u otro dependiendo de si darkMode es true/false
-    
     public static Color bg()      { return darkMode ? new Color(18, 18, 18) : new Color(248, 248, 248); }
     public static Color bgWhite() { return darkMode ? new Color(28, 28, 28) : new Color(255, 255, 255); }
     public static Color bgHover() { return darkMode ? new Color(45, 45, 45) : new Color(240, 240, 240); }
@@ -63,7 +63,7 @@ public class Theme {
     public static Color textOnAccent() { return darkMode ? new Color(10, 10, 10) : Color.WHITE; }
     public static Color accentDanger() { return new Color(220, 50, 50); }
 
-    // ── Fuentes Estáticas ───────────────────────────────────────
+    // Fuentes Estáticas
     public static final Font F_XS = new Font("Segoe UI", Font.PLAIN, 10);
     public static final Font F_SM = new Font("Segoe UI", Font.PLAIN, 11);
     public static final Font F_BASE = new Font("Segoe UI", Font.PLAIN, 12);

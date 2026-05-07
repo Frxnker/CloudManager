@@ -14,6 +14,7 @@ public class Usuario {
         this.email = email;
     }
 
+    // Getters y Setters para los atributos del usuario
     public int getId() {
         return id;
     }
