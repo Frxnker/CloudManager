@@ -1,1 +1,4 @@
 USER:admin|admin@gmail.com|admin123
+FILE:AdivinaNumeroGUI.java|JAVA|3121|2026-05-07T11:29:28|0|0
+FILE:4k-mountain-fvf69lsdjlvj8vmg.jpg|jpg|31962|2026-05-07T11:35:26|1|0
+DIR:Pus|2026-05-07T11:35:08|0|0
