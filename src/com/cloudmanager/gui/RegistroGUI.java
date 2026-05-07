@@ -79,7 +79,7 @@ public class RegistroGUI extends JFrame {
         p.add(tagline);
         p.add(Box.createVerticalGlue());
 
-        JLabel ver = new JLabel("v0.9 Beta");
+        JLabel ver = new JLabel("v0.9.3 Beta");
         ver.setFont(Theme.F_XS);
         ver.setForeground(new Color(120, 120, 120));
         ver.setAlignmentX(LEFT_ALIGNMENT);
@@ -270,6 +270,9 @@ public class RegistroGUI extends JFrame {
         f.setBorder(normal);
         f.setText(ph);
         f.setForeground(Theme.textMuted());
+        if (isPassword) {
+            ((JPasswordField) f).setEchoChar((char) 0);
+        }
 
         f.addFocusListener(new FocusAdapter() {
             public void focusGained(FocusEvent e) {
