@@ -92,6 +92,7 @@ public class ElementoDAO {
             ps.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
             ps.setInt(5, uId);
             ps.executeUpdate();
+            BackupManager.guardarDatosUsuario(uId);
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -108,6 +109,7 @@ public class ElementoDAO {
             ps.setTimestamp(2, Timestamp.valueOf(LocalDateTime.now()));
             ps.setInt(3, uId);
             ps.executeUpdate();
+            BackupManager.guardarDatosUsuario(uId);
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -122,6 +124,7 @@ public class ElementoDAO {
             ps.setInt(1, valor ? 1 : 0);
             ps.setInt(2, id);
             ps.executeUpdate();
+            BackupManager.guardarDatosUsuario(getUsuarioIdDeArchivo(id));
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
@@ -132,6 +135,7 @@ public class ElementoDAO {
             ps.setInt(1, valor ? 1 : 0);
             ps.setInt(2, id);
             ps.executeUpdate();
+            BackupManager.guardarDatosUsuario(getUsuarioIdDeCarpeta(id));
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
@@ -142,6 +146,7 @@ public class ElementoDAO {
             ps.setString(1, nuevoNombre);
             ps.setInt(2, id);
             ps.executeUpdate();
+            BackupManager.guardarDatosUsuario(getUsuarioIdDeArchivo(id));
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
@@ -152,6 +157,7 @@ public class ElementoDAO {
             ps.setString(1, nuevoNombre);
             ps.setInt(2, id);
             ps.executeUpdate();
+            BackupManager.guardarDatosUsuario(getUsuarioIdDeCarpeta(id));
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
@@ -162,8 +168,10 @@ public class ElementoDAO {
         String sql = "DELETE FROM Archivos WHERE id = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
+            int uId = getUsuarioIdDeArchivo(id);
             ps.setInt(1, id);
             ps.executeUpdate();
+            if (uId != -1) BackupManager.guardarDatosUsuario(uId);
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
@@ -174,9 +182,45 @@ public class ElementoDAO {
         String sql = "DELETE FROM Carpetas WHERE id = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
+            int uId = getUsuarioIdDeCarpeta(id);
             ps.setInt(1, id);
             ps.executeUpdate();
+            if (uId != -1) BackupManager.guardarDatosUsuario(uId);
         } catch (SQLException e) { e.printStackTrace(); }
+    }
+
+    /**
+     * Busca elementos que coincidan con un criterio de texto.
+     */
+    public List<Elemento> listarTodo(int uId) {
+        List<Elemento> lista = new ArrayList<>();
+        String sqlA = "SELECT * FROM Archivos WHERE usuario_id = ?";
+        String sqlC = "SELECT * FROM Carpetas WHERE usuario_id = ?";
+
+        try (Connection conn = DBConexion.get()) {
+            try (PreparedStatement ps = conn.prepareStatement(sqlA)) {
+                ps.setInt(1, uId);
+                ResultSet rs = ps.executeQuery();
+                while (rs.next()) {
+                    Archivo a = new Archivo(rs.getInt("id"), rs.getString("nombre"),
+                                            rs.getString("tipo"), rs.getLong("tamano"),
+                                            rs.getTimestamp("fecha_subida").toLocalDateTime());
+                    a.setFavorito(rs.getBoolean("favorito"));
+                    lista.add(a);
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sqlC)) {
+                ps.setInt(1, uId);
+                ResultSet rs = ps.executeQuery();
+                while (rs.next()) {
+                    Carpeta c = new Carpeta(rs.getInt("id"), rs.getString("nombre"),
+                                            rs.getTimestamp("fecha_creacion").toLocalDateTime());
+                    c.setFavorito(rs.getBoolean("favorito"));
+                    lista.add(c);
+                }
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return lista;
     }
 
     /**
@@ -213,5 +257,31 @@ public class ElementoDAO {
             }
         } catch (SQLException e) { e.printStackTrace(); }
         return lista;
+    }
+
+    // ── Métodos auxiliares para Backups ──
+
+    private int getUsuarioIdDeArchivo(int id) {
+        String sql = "SELECT usuario_id FROM Archivos WHERE id = ?";
+        try (Connection conn = DBConexion.get();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt("usuario_id");
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return -1;
+    }
+
+    private int getUsuarioIdDeCarpeta(int id) {
+        String sql = "SELECT usuario_id FROM Carpetas WHERE id = ?";
+        try (Connection conn = DBConexion.get();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt("usuario_id");
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return -1;
     }
 }

@@ -42,16 +42,55 @@ public class UsuarioDAO {
 
         String sql = "INSERT INTO Usuarios (nombre, email, password) VALUES (?, ?, ?)";
         try (Connection conn = DBConexion.get();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, nombre.trim());
             ps.setString(2, email.trim());
             ps.setString(3, password);
             ps.executeUpdate();
+            
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    BackupManager.guardarDatosUsuario(rs.getInt(1));
+                }
+            }
             return true;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
         }
+    }
+
+    /**
+     * Obtiene el nombre de un usuario por su ID.
+     */
+    public String getNombreUsuario(int id) {
+        String sql = "SELECT nombre FROM Usuarios WHERE id = ?";
+        try (Connection conn = DBConexion.get();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getString("nombre");
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return null;
+    }
+
+    /**
+     * Obtiene los datos completos de un usuario para el backup.
+     * Devuelve un array con [nombre, email, password].
+     */
+    public String[] getDatosCompletos(int id) {
+        String sql = "SELECT nombre, email, password FROM Usuarios WHERE id = ?";
+        try (Connection conn = DBConexion.get();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new String[]{rs.getString("nombre"), rs.getString("email"), rs.getString("password")};
+                }
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return null;
     }
 
     /**

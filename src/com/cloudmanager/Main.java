@@ -12,6 +12,9 @@ public class Main {
      * Punto de entrada principal. Inicia la interfaz de registro en el hilo de Swing.
      */
     public static void main(String[] args) {
+        // Cargar backups de ficheros a la base de datos (por si Docker se reinició)
+        com.cloudmanager.dao.BackupManager.cargarTodosLosDatos();
+
         SwingUtilities.invokeLater(() -> {
             RegistroGUI ventanaRegistro = new RegistroGUI();
             ventanaRegistro.setVisible(true);
