@@ -438,7 +438,7 @@ public class CloudManagerGUI extends JFrame {
                 e.getNombre(),
                 e.getTipo(),
                 e.getTamanoFormateado(),
-                e.isFavorito() ? "★" : "☆",
+                e.isFavorito() ? "F" : "",
                 e.getFechaCreacion().format(FMT)
             });
         }
