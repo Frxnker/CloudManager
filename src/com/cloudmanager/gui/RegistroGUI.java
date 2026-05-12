@@ -78,7 +78,7 @@ public class RegistroGUI extends JFrame {
         p.add(tagline);
         p.add(Box.createVerticalGlue());
 
-        JLabel ver = new JLabel("v0.9.3 Beta");
+        JLabel ver = new JLabel("v0.9.5 Beta");
         ver.setFont(Theme.F_XS);
         ver.setForeground(new Color(120, 120, 120));
         ver.setAlignmentX(LEFT_ALIGNMENT);
@@ -221,7 +221,8 @@ public class RegistroGUI extends JFrame {
         loginUser.setForeground(Theme.text());
     }
 
-    // Métodos auxiliares para crear campos con placeholder, botones estilizados y mostrar advertencias
+    // Métodos auxiliares para crear campos con placeholder, botones estilizados y
+    // mostrar advertencias
     private JPanel fieldGroup(String labelText, JComponent field) {
         JPanel g = new JPanel();
         g.setLayout(new BoxLayout(g, BoxLayout.Y_AXIS));
@@ -253,7 +254,8 @@ public class RegistroGUI extends JFrame {
         return f;
     }
 
-    // Aplica estilos comunes a los campos de texto, incluyendo el comportamiento del placeholder
+    // Aplica estilos comunes a los campos de texto, incluyendo el comportamiento
+    // del placeholder
     private void styleInput(JTextField f, String ph, boolean isPassword) {
         f.setFont(Theme.F_BASE);
         f.setBackground(Theme.bg());
