@@ -224,11 +224,14 @@ public class RegistroGUI extends JFrame {
     // Métodos auxiliares para crear campos con placeholder, botones estilizados y
     // mostrar advertencias
     private JPanel fieldGroup(String labelText, JComponent field) {
+        
+        // Agrupa un JLabel y un campo de entrada con estilos personalizados
         JPanel g = new JPanel();
         g.setLayout(new BoxLayout(g, BoxLayout.Y_AXIS));
         g.setBackground(Theme.bgWhite());
         g.setAlignmentX(LEFT_ALIGNMENT);
 
+        // Etiqueta del campo con estilos personalizado
         JLabel lbl = new JLabel(labelText);
         lbl.setFont(Theme.F_BOLD);
         lbl.setForeground(Theme.textMuted());
@@ -268,6 +271,7 @@ public class RegistroGUI extends JFrame {
         Border focused = BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Theme.borderFocus(), 1), new EmptyBorder(7, 10, 7, 10));
 
+        // Configuración inicial del campo con el placeholder
         f.setBorder(normal);
         f.setText(ph);
         f.setForeground(Theme.textMuted());
@@ -275,6 +279,7 @@ public class RegistroGUI extends JFrame {
             ((JPasswordField) f).setEchoChar((char) 0);
         }
 
+        // Comportamiento del placeholder al ganar o perder el foco
         f.addFocusListener(new FocusAdapter() {
             public void focusGained(FocusEvent e) {
                 if (f.getText().equals(ph)
@@ -287,6 +292,7 @@ public class RegistroGUI extends JFrame {
                 f.setBorder(focused);
             }
 
+            // Si el campo queda vacío al perder el foco, restaurar el placeholder
             public void focusLost(FocusEvent e) {
                 if (f.getText().isEmpty()) {
                     if (isPassword)

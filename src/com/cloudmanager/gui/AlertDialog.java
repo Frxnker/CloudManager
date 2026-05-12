@@ -11,8 +11,10 @@ import java.awt.*;
  */
 public class AlertDialog extends JDialog {
 
+    // Indica si el usuario confirmó la acción en un diálogo de confirmación
     private boolean confirmed = false;
 
+    // Constructor privado para configurar la ventana según el tipo de alerta (info, warning, error o confirmación)
     private AlertDialog(Window parent, String title, String message, Color accent, boolean confirmMode) {
         super(parent, title, Dialog.ModalityType.APPLICATION_MODAL);
         setUndecorated(true);
@@ -52,6 +54,7 @@ public class AlertDialog extends JDialog {
         footer.setOpaque(false);
         footer.setBorder(new EmptyBorder(16, 16, 16, 16));
 
+        // Configurar los botones según el modo de confirmación o solo información, aplicando estilos coherentes con el tema
         if (confirmMode) {
             JButton noButton = new JButton("No");
             noButton.setFont(Theme.F_BOLD);
@@ -105,18 +108,22 @@ public class AlertDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
 
+    // Método para mostrar un diálogo de advertencia con un mensaje específico
     public static void showWarning(Window parent, String message) {
         new AlertDialog(parent, "Aviso", message, Theme.accentDanger(), false).setVisible(true);
     }
 
+    // Método para mostrar un diálogo de error con un mensaje específico
     public static void showError(Window parent, String message) {
         new AlertDialog(parent, "Error", message, Theme.accentDanger(), false).setVisible(true);
     }
 
+    // Método para mostrar un diálogo de información con un mensaje específico
     public static void showInfo(Window parent, String message) {
         new AlertDialog(parent, "Información", message, Theme.accent(), false).setVisible(true);
     }
 
+    // Método para mostrar un diálogo de confirmación con un mensaje específico y devolver si el usuario confirmó o no
     public static boolean showConfirm(Window parent, String message) {
         AlertDialog dialog = new AlertDialog(parent, "Confirmar", message, Theme.accent(), true);
         dialog.setVisible(true);

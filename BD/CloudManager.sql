@@ -1,3 +1,7 @@
+/*
+DROP DATABASE IF EXISTS programacion;
+CREATE DATABASE programacion;
+*/
 USE programacion;
 
 /*

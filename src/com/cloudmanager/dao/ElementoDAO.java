@@ -40,6 +40,7 @@ public class ElementoDAO {
         if (fav) sql += " AND favorito = 1";
         if (rec) sql += " ORDER BY fecha_subida DESC LIMIT 10";
 
+        // Ejecutar la consulta con los parámetros adecuados y mapear los resultados a objetos Archivo
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, uId);
@@ -58,12 +59,14 @@ public class ElementoDAO {
         return lista;
     }
 
+    // Similar a listarArchivos pero para carpetas, aplicando los mismos filtros de estado
     private List<Carpeta> listarCarpetas(int uId, boolean fav, boolean trash, boolean rec) {
         List<Carpeta> lista = new ArrayList<>();
         String sql = "SELECT * FROM Carpetas WHERE usuario_id = ? AND eliminado = ?";
         if (fav) sql += " AND favorito = 1";
         if (rec) sql += " ORDER BY fecha_creacion DESC LIMIT 5";
 
+        // Ejecutar la consulta con los parámetros adecuados y mapear los resultados a objetos Carpeta
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, uId);
@@ -116,7 +119,6 @@ public class ElementoDAO {
     }
 
     // ── Métodos de Actualización de Estado (Favorito, Eliminado, Renombrar) ──
-
     public void setEstadoArchivo(int id, String columna, boolean valor) {
         String sql = "UPDATE Archivos SET " + columna + " = ? WHERE id = ?";
         try (Connection conn = DBConexion.get();

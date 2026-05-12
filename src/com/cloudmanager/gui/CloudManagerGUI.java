@@ -188,13 +188,13 @@ public class CloudManagerGUI extends JFrame {
         JPanel item = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 12));
         item.setOpaque(true);
         
-        // Colores mejorados para modo noche
+        // Colore para el modo noche
         Color activeBg = Theme.darkMode ? new Color(50, 50, 50) : new Color(60, 60, 60);
         item.setBackground(active ? activeBg : Theme.sidebarBg());
         item.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
         item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         
-        // Contraste de texto mejorado para modo noche
+        // Contraste de texto para modo noche
         JLabel lbl = new JLabel(name);
         lbl.setFont(active ? Theme.F_BOLD : Theme.F_BASE);
         
@@ -314,6 +314,7 @@ public class CloudManagerGUI extends JFrame {
         centerCard.add(p, BorderLayout.CENTER);
     }
 
+    // Crea una fila de configuración con un título, descripción y un botón para alternar la opción
     private JPanel settingRow(String title, String desc, Runnable onToggle) {
         JPanel row = new JPanel(new BorderLayout());
         row.setBackground(Theme.bgWhite());
@@ -356,6 +357,7 @@ public class CloudManagerGUI extends JFrame {
         buttonsPanel.repaint();
     }
 
+    // Construye la tabla de archivos con un modelo personalizado y estilos adaptados al tema
     private JScrollPane buildTable() {
         String[] cols = {"ID", "ItemType", "Nombre", "Tipo", "Tamaño", "Fav", "Modificado"};
         modeloTabla = new DefaultTableModel(cols, 0) {
@@ -488,7 +490,7 @@ public class CloudManagerGUI extends JFrame {
         if (row < 0) return;
         int id = (int) modeloTabla.getValueAt(row, 0);
         String type = (String) modeloTabla.getValueAt(row, 1);
-        boolean current = modeloTabla.getValueAt(row, 5).equals("★");
+        boolean current = modeloTabla.getValueAt(row, 5).equals("F");
         
         if (type.equals("FOLDER")) dao.setEstadoCarpeta(id, "favorito", !current);
         else dao.setEstadoArchivo(id, "favorito", !current);
