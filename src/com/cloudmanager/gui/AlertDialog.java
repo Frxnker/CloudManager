@@ -14,7 +14,7 @@ public class AlertDialog extends JDialog {
     private boolean confirmed = false;
 
     private AlertDialog(Window parent, String title, String message, Color accent, boolean confirmMode) {
-        super(parent, title, ModalityType.APPLICATION_MODAL);
+        super(parent, title, Dialog.ModalityType.APPLICATION_MODAL);
         setUndecorated(true);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 

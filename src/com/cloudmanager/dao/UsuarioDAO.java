@@ -52,11 +52,6 @@ public class UsuarioDAO {
             ps.setString(3, password);
             ps.executeUpdate();
             
-            try (ResultSet rs = ps.getGeneratedKeys()) {
-                if (rs.next()) {
-                    BackupManager.guardarDatosUsuario(rs.getInt(1));
-                }
-            }
             return true;
         } catch (SQLException e) {
             e.printStackTrace();

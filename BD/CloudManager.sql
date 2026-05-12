@@ -1,7 +1,6 @@
-DROP DATABASE IF EXISTS programacion;
-CREATE DATABASE programacion;
 USE programacion;
 
+/*
 CREATE TABLE Usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
@@ -41,6 +40,7 @@ CREATE TABLE Compartidos (
     FOREIGN KEY (carpeta_id) REFERENCES Carpetas(id),
     FOREIGN KEY (usuario_id) REFERENCES Usuarios(id)
 );
+*/
 
 SELECT * FROM Usuarios;
 
@@ -49,3 +49,4 @@ SELECT * FROM Archivos;
 SELECT * FROM Carpetas;
 
 SELECT * FROM Compartidos;
+
