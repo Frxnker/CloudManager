@@ -119,42 +119,46 @@ public class ElementoDAO {
     }
 
     // ── Métodos de Actualización de Estado (Favorito, Eliminado, Renombrar) ──
-    public void setEstadoArchivo(int id, String columna, boolean valor) {
-        String sql = "UPDATE Archivos SET " + columna + " = ? WHERE id = ?";
+    public void setEstadoArchivo(int id, String columna, boolean valor, int uId) {
+        String sql = "UPDATE Archivos SET " + columna + " = ? WHERE id = ? AND usuario_id = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, valor ? 1 : 0);
             ps.setInt(2, id);
+            ps.setInt(3, uId);
             ps.executeUpdate();
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
-    public void setEstadoCarpeta(int id, String columna, boolean valor) {
-        String sql = "UPDATE Carpetas SET " + columna + " = ? WHERE id = ?";
+    public void setEstadoCarpeta(int id, String columna, boolean valor, int uId) {
+        String sql = "UPDATE Carpetas SET " + columna + " = ? WHERE id = ? AND usuario_id = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, valor ? 1 : 0);
             ps.setInt(2, id);
+            ps.setInt(3, uId);
             ps.executeUpdate();
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
-    public void renombrarArchivo(int id, String nuevoNombre) {
-        String sql = "UPDATE Archivos SET nombre = ? WHERE id = ?";
+    public void renombrarArchivo(int id, String nuevoNombre, int uId) {
+        String sql = "UPDATE Archivos SET nombre = ? WHERE id = ? AND usuario_id = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, nuevoNombre);
             ps.setInt(2, id);
+            ps.setInt(3, uId);
             ps.executeUpdate();
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
-    public void renombrarCarpeta(int id, String nuevoNombre) {
-        String sql = "UPDATE Carpetas SET nombre = ? WHERE id = ?";
+    public void renombrarCarpeta(int id, String nuevoNombre, int uId) {
+        String sql = "UPDATE Carpetas SET nombre = ? WHERE id = ? AND usuario_id = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, nuevoNombre);
             ps.setInt(2, id);
+            ps.setInt(3, uId);
             ps.executeUpdate();
         } catch (SQLException e) { e.printStackTrace(); }
     }
@@ -162,11 +166,12 @@ public class ElementoDAO {
     /**
      * Elimina definitivamente un archivo de la base de datos.
      */
-    public void eliminarArchivoFisico(int id) {
-        String sql = "DELETE FROM Archivos WHERE id = ?";
+    public void eliminarArchivoFisico(int id, int uId) {
+        String sql = "DELETE FROM Archivos WHERE id = ? AND usuario_id = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
+            ps.setInt(2, uId);
             ps.executeUpdate();
         } catch (SQLException e) { e.printStackTrace(); }
     }
@@ -174,11 +179,12 @@ public class ElementoDAO {
     /**
      * Elimina definitivamente una carpeta de la base de datos.
      */
-    public void eliminarCarpetaFisica(int id) {
-        String sql = "DELETE FROM Carpetas WHERE id = ?";
+    public void eliminarCarpetaFisica(int id, int uId) {
+        String sql = "DELETE FROM Carpetas WHERE id = ? AND usuario_id = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
+            ps.setInt(2, uId);
             ps.executeUpdate();
         } catch (SQLException e) { e.printStackTrace(); }
     }

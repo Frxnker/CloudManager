@@ -60,7 +60,7 @@ public class CloudManagerGUI extends JFrame {
      * Asegura que la carpeta 'storage' exista para guardar los archivos físicos.
      */
     private Path resolverStorage() {
-        Path dir = Path.of("storage").toAbsolutePath();
+        Path dir = Path.of("storage", String.valueOf(usuarioId)).toAbsolutePath();
         try { Files.createDirectories(dir); } catch (IOException ignored) {}
         return dir;
     }
@@ -492,8 +492,8 @@ public class CloudManagerGUI extends JFrame {
         String type = (String) modeloTabla.getValueAt(row, 1);
         boolean current = modeloTabla.getValueAt(row, 5).equals("F");
         
-        if (type.equals("FOLDER")) dao.setEstadoCarpeta(id, "favorito", !current);
-        else dao.setEstadoArchivo(id, "favorito", !current);
+        if (type.equals("FOLDER")) dao.setEstadoCarpeta(id, "favorito", !current, usuarioId);
+        else dao.setEstadoArchivo(id, "favorito", !current, usuarioId);
         recargar();
     }
 
@@ -507,8 +507,8 @@ public class CloudManagerGUI extends JFrame {
         String newName = JOptionPane.showInputDialog(this, "Nuevo nombre:", current);
         if (newName == null || newName.isBlank()) return;
         
-        if (type.equals("FOLDER")) dao.renombrarCarpeta(id, newName.strip());
-        else dao.renombrarArchivo(id, newName.strip());
+        if (type.equals("FOLDER")) dao.renombrarCarpeta(id, newName.strip(), usuarioId);
+        else dao.renombrarArchivo(id, newName.strip(), usuarioId);
         recargar();
     }
 
@@ -520,11 +520,11 @@ public class CloudManagerGUI extends JFrame {
         String type = (String) modeloTabla.getValueAt(row, 1);
         
         if (type.equals("FOLDER")) {
-            dao.setEstadoCarpeta(id, "eliminado", true);
-            dao.setEstadoCarpeta(id, "favorito", false);
+            dao.setEstadoCarpeta(id, "eliminado", true, usuarioId);
+            dao.setEstadoCarpeta(id, "favorito", false, usuarioId);
         } else {
-            dao.setEstadoArchivo(id, "eliminado", true);
-            dao.setEstadoArchivo(id, "favorito", false);
+            dao.setEstadoArchivo(id, "eliminado", true, usuarioId);
+            dao.setEstadoArchivo(id, "favorito", false, usuarioId);
         }
         recargar();
     }
@@ -536,8 +536,8 @@ public class CloudManagerGUI extends JFrame {
         int id = (int) modeloTabla.getValueAt(row, 0);
         String type = (String) modeloTabla.getValueAt(row, 1);
         
-        if (type.equals("FOLDER")) dao.setEstadoCarpeta(id, "eliminado", false);
-        else dao.setEstadoArchivo(id, "eliminado", false);
+        if (type.equals("FOLDER")) dao.setEstadoCarpeta(id, "eliminado", false, usuarioId);
+        else dao.setEstadoArchivo(id, "eliminado", false, usuarioId);
         recargar();
     }
 
@@ -551,9 +551,9 @@ public class CloudManagerGUI extends JFrame {
 
         if (!AlertDialog.showConfirm(this, "¿Eliminar permanentemente este elemento?")) return;
 
-        if (type.equals("FOLDER")) dao.eliminarCarpetaFisica(id);
+        if (type.equals("FOLDER")) dao.eliminarCarpetaFisica(id, usuarioId);
         else {
-            dao.eliminarArchivoFisico(id);
+            dao.eliminarArchivoFisico(id, usuarioId);
             try { Files.deleteIfExists(storageDir.resolve(name)); } catch (IOException ignored) {}
         }
         recargar();
