@@ -166,6 +166,7 @@ public class ElementoDAO {
         String sql = "DELETE FROM Archivos WHERE id = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
             ps.executeUpdate();
         } catch (SQLException e) { e.printStackTrace(); }
     }
@@ -177,6 +178,7 @@ public class ElementoDAO {
         String sql = "DELETE FROM Carpetas WHERE id = ?";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
             ps.executeUpdate();
         } catch (SQLException e) { e.printStackTrace(); }
     }

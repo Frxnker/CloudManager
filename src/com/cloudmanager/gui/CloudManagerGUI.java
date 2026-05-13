@@ -519,8 +519,13 @@ public class CloudManagerGUI extends JFrame {
         int id = (int) modeloTabla.getValueAt(row, 0);
         String type = (String) modeloTabla.getValueAt(row, 1);
         
-        if (type.equals("FOLDER")) dao.setEstadoCarpeta(id, "eliminado", true);
-        else dao.setEstadoArchivo(id, "eliminado", true);
+        if (type.equals("FOLDER")) {
+            dao.setEstadoCarpeta(id, "eliminado", true);
+            dao.setEstadoCarpeta(id, "favorito", false);
+        } else {
+            dao.setEstadoArchivo(id, "eliminado", true);
+            dao.setEstadoArchivo(id, "favorito", false);
+        }
         recargar();
     }
 
