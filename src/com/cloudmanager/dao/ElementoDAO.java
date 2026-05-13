@@ -16,33 +16,41 @@ public class ElementoDAO {
      * Lista los elementos según la sección seleccionada en la UI.
      * @param usuarioId ID del usuario propietario.
      * @param seccion Nombre de la sección ("Papelera", "Favoritos", etc.).
+     * @param parentId ID de la carpeta actual (null para raíz).
      * @return Lista de objetos Elemento (Archivos o Carpetas).
      */
-
-    // Según la sección, aplicar diferentes filtros al listar los elementos
-    public List<Elemento> listarSeccion(int usuarioId, String seccion) {
+    public List<Elemento> listarSeccion(int usuarioId, String seccion, Integer parentId) {
         List<Elemento> lista = new ArrayList<>();
         boolean soloFavoritos = seccion.equals("Favoritos");
         boolean enPapelera = seccion.equals("Papelera");
         boolean reciente = seccion.equals("Recientes");
 
-        lista.addAll(listarArchivos(usuarioId, soloFavoritos, enPapelera, reciente));
-        lista.addAll(listarCarpetas(usuarioId, soloFavoritos, enPapelera, reciente));
+        // Si es "Favoritos" o "Recientes", ignoramos la carpeta actual y mostramos todo el global
+        if (soloFavoritos || reciente || enPapelera) {
+            lista.addAll(listarArchivos(usuarioId, soloFavoritos, enPapelera, reciente, null));
+            lista.addAll(listarCarpetas(usuarioId, soloFavoritos, enPapelera, reciente, null));
+        } else {
+            // "Todos los archivos" respeta la jerarquía
+            lista.addAll(listarArchivos(usuarioId, false, false, false, parentId));
+            lista.addAll(listarCarpetas(usuarioId, false, false, false, parentId));
+        }
         return lista;
     }
 
-    /**
-     * Obtiene archivos de la base de datos aplicando filtros de estado.
-     */
-    private List<Archivo> listarArchivos(int uId, boolean fav, boolean trash, boolean rec) {
+    private List<Archivo> listarArchivos(int uId, boolean fav, boolean trash, boolean rec, Integer parentId) {
         List<Archivo> lista = new ArrayList<>();
-        String sql = "SELECT * FROM Archivos WHERE usuario_id = ? AND eliminado = ?";
-        if (fav) sql += " AND favorito = 1";
-        if (rec) sql += " ORDER BY fecha_subida DESC LIMIT 10";
+        StringBuilder sql = new StringBuilder("SELECT * FROM Archivos WHERE usuario_id = ? AND eliminado = ?");
+        
+        if (fav) sql.append(" AND favorito = 1");
+        else if (!trash && !rec) {
+            if (parentId == null) sql.append(" AND carpeta_id IS NULL");
+            else sql.append(" AND carpeta_id = ").append(parentId);
+        }
 
-        // Ejecutar la consulta con los parámetros adecuados y mapear los resultados a objetos Archivo
+        if (rec) sql.append(" ORDER BY fecha_subida DESC LIMIT 10");
+
         try (Connection conn = DBConexion.get();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
             ps.setInt(1, uId);
             ps.setInt(2, trash ? 1 : 0);
             ResultSet rs = ps.executeQuery();
@@ -53,22 +61,24 @@ public class ElementoDAO {
                 a.setFavorito(rs.getBoolean("favorito"));
                 lista.add(a);
             }
-        } catch (SQLException e) {
-            System.err.println("[ElementoDAO.listarArchivos] " + e.getMessage());
-        }
+        } catch (SQLException e) { System.err.println("[ElementoDAO.listarArchivos] " + e.getMessage()); }
         return lista;
     }
 
-    // Similar a listarArchivos pero para carpetas, aplicando los mismos filtros de estado
-    private List<Carpeta> listarCarpetas(int uId, boolean fav, boolean trash, boolean rec) {
+    private List<Carpeta> listarCarpetas(int uId, boolean fav, boolean trash, boolean rec, Integer parentId) {
         List<Carpeta> lista = new ArrayList<>();
-        String sql = "SELECT * FROM Carpetas WHERE usuario_id = ? AND eliminado = ?";
-        if (fav) sql += " AND favorito = 1";
-        if (rec) sql += " ORDER BY fecha_creacion DESC LIMIT 5";
+        StringBuilder sql = new StringBuilder("SELECT * FROM Carpetas WHERE usuario_id = ? AND eliminado = ?");
+        
+        if (fav) sql.append(" AND favorito = 1");
+        else if (!trash && !rec) {
+            if (parentId == null) sql.append(" AND padre_id IS NULL");
+            else sql.append(" AND padre_id = ").append(parentId);
+        }
 
-        // Ejecutar la consulta con los parámetros adecuados y mapear los resultados a objetos Carpeta
+        if (rec) sql.append(" ORDER BY fecha_creacion DESC LIMIT 5");
+
         try (Connection conn = DBConexion.get();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
             ps.setInt(1, uId);
             ps.setInt(2, trash ? 1 : 0);
             ResultSet rs = ps.executeQuery();
@@ -78,17 +88,12 @@ public class ElementoDAO {
                 c.setFavorito(rs.getBoolean("favorito"));
                 lista.add(c);
             }
-        } catch (SQLException e) {
-            System.err.println("[ElementoDAO.listarCarpetas] " + e.getMessage());
-        }
+        } catch (SQLException e) { System.err.println("[ElementoDAO.listarCarpetas] " + e.getMessage()); }
         return lista;
     }
 
-    /**
-     * Guarda los metadatos de un archivo recién subido.
-     */
-    public void guardarArchivo(String nombre, String tipo, long tamano, int uId) {
-        String sql = "INSERT INTO Archivos (nombre, tipo, tamano, fecha_subida, usuario_id) VALUES (?,?,?,?,?)";
+    public void guardarArchivo(String nombre, String tipo, long tamano, int uId, Integer parentId) {
+        String sql = "INSERT INTO Archivos (nombre, tipo, tamano, fecha_subida, usuario_id, carpeta_id) VALUES (?,?,?,?,?,?)";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, nombre);
@@ -96,26 +101,48 @@ public class ElementoDAO {
             ps.setLong(3, tamano);
             ps.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
             ps.setInt(5, uId);
+            if (parentId == null) ps.setNull(6, Types.INTEGER);
+            else ps.setInt(6, parentId);
             ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        } catch (SQLException e) { e.printStackTrace(); }
     }
 
-    /**
-     * Crea una nueva carpeta en la base de datos.
-     */
-    public void guardarCarpeta(String nombre, int uId) {
-        String sql = "INSERT INTO Carpetas (nombre, fecha_creacion, usuario_id) VALUES (?,?,?)";
+    public void guardarCarpeta(String nombre, int uId, Integer parentId) {
+        String sql = "INSERT INTO Carpetas (nombre, fecha_creacion, usuario_id, padre_id) VALUES (?,?,?,?)";
         try (Connection conn = DBConexion.get();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, nombre);
             ps.setTimestamp(2, Timestamp.valueOf(LocalDateTime.now()));
             ps.setInt(3, uId);
+            if (parentId == null) ps.setNull(4, Types.INTEGER);
+            else ps.setInt(4, parentId);
             ps.executeUpdate();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        } catch (SQLException e) { e.printStackTrace(); }
+    }
+
+    public String getNombreCarpeta(int id) {
+        String sql = "SELECT nombre FROM Carpetas WHERE id = ?";
+        try (Connection conn = DBConexion.get();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) return rs.getString("nombre");
+        } catch (SQLException e) { e.printStackTrace(); }
+        return "Carpeta";
+    }
+
+    public Integer getPadreId(int id) {
+        String sql = "SELECT padre_id FROM Carpetas WHERE id = ?";
+        try (Connection conn = DBConexion.get();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                int pid = rs.getInt("padre_id");
+                return rs.wasNull() ? null : pid;
+            }
+        } catch (SQLException e) { e.printStackTrace(); }
+        return null;
     }
 
     // ── Métodos de Actualización de Estado (Favorito, Eliminado, Renombrar) ──
@@ -163,9 +190,6 @@ public class ElementoDAO {
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
-    /**
-     * Elimina definitivamente un archivo de la base de datos.
-     */
     public void eliminarArchivoFisico(int id, int uId) {
         String sql = "DELETE FROM Archivos WHERE id = ? AND usuario_id = ?";
         try (Connection conn = DBConexion.get();
@@ -176,9 +200,6 @@ public class ElementoDAO {
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
-    /**
-     * Elimina definitivamente una carpeta de la base de datos.
-     */
     public void eliminarCarpetaFisica(int id, int uId) {
         String sql = "DELETE FROM Carpetas WHERE id = ? AND usuario_id = ?";
         try (Connection conn = DBConexion.get();
@@ -189,43 +210,6 @@ public class ElementoDAO {
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
-    /**
-     * Busca elementos que coincidan con un criterio de texto.
-     */
-    public List<Elemento> listarTodo(int uId) {
-        List<Elemento> lista = new ArrayList<>();
-        String sqlA = "SELECT * FROM Archivos WHERE usuario_id = ?";
-        String sqlC = "SELECT * FROM Carpetas WHERE usuario_id = ?";
-
-        try (Connection conn = DBConexion.get()) {
-            try (PreparedStatement ps = conn.prepareStatement(sqlA)) {
-                ps.setInt(1, uId);
-                ResultSet rs = ps.executeQuery();
-                while (rs.next()) {
-                    Archivo a = new Archivo(rs.getInt("id"), rs.getString("nombre"),
-                                            rs.getString("tipo"), rs.getLong("tamano"),
-                                            rs.getTimestamp("fecha_subida").toLocalDateTime());
-                    a.setFavorito(rs.getBoolean("favorito"));
-                    lista.add(a);
-                }
-            }
-            try (PreparedStatement ps = conn.prepareStatement(sqlC)) {
-                ps.setInt(1, uId);
-                ResultSet rs = ps.executeQuery();
-                while (rs.next()) {
-                    Carpeta c = new Carpeta(rs.getInt("id"), rs.getString("nombre"),
-                                            rs.getTimestamp("fecha_creacion").toLocalDateTime());
-                    c.setFavorito(rs.getBoolean("favorito"));
-                    lista.add(c);
-                }
-            }
-        } catch (SQLException e) { e.printStackTrace(); }
-        return lista;
-    }
-
-    /**
-     * Busca elementos que coincidan con un criterio de texto.
-     */
     public List<Elemento> buscar(int uId, String query) {
         List<Elemento> lista = new ArrayList<>();
         String q = "%" + query + "%";
