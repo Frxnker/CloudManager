@@ -462,7 +462,12 @@ public class CloudManagerGUI extends JFrame {
                 e.getFechaCreacion().format(FMT)
             });
         }
-        status(lista.size() + " elementos en " + seccionActual);
+        
+        String lugar = seccionActual;
+        if (carpetaActualId != null) {
+            lugar = dao.getNombreCarpeta(carpetaActualId);
+        }
+        status(lista.size() + " elementos en " + lugar);
     }
 
     private JPanel statusBar() {
@@ -493,7 +498,7 @@ public class CloudManagerGUI extends JFrame {
     }
 
     private void doNewFile() {
-        String name = JOptionPane.showInputDialog(this, "Nombre del archivo (ej: nota.txt):");
+        String name = AlertDialog.showInput(this, "Nuevo archivo", "Introduce el nombre del archivo:", "");
         if (name == null || name.isBlank()) return;
         
         String ext = "archivo";
@@ -509,7 +514,7 @@ public class CloudManagerGUI extends JFrame {
     }
 
     private void doNewFolder() {
-        String name = JOptionPane.showInputDialog(this, "Nombre de la carpeta:");
+        String name = AlertDialog.showInput(this, "Nueva carpeta", "Introduce el nombre de la carpeta:", "");
         if (name == null || name.isBlank()) return;
         dao.guardarCarpeta(name.strip(), usuarioId, carpetaActualId);
         recargar();
@@ -533,7 +538,7 @@ public class CloudManagerGUI extends JFrame {
         int id = (int) modeloTabla.getValueAt(row, 0);
         String type = (String) modeloTabla.getValueAt(row, 1);
         String current = (String) modeloTabla.getValueAt(row, 2);
-        String newName = JOptionPane.showInputDialog(this, "Nuevo nombre:", current);
+        String newName = AlertDialog.showInput(this, "Renombrar", "Nuevo nombre para " + current + ":", current);
         if (newName == null || newName.isBlank()) return;
         
         if (type.equals("FOLDER")) dao.renombrarCarpeta(id, newName.strip(), usuarioId);

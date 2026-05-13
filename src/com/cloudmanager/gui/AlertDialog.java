@@ -5,17 +5,19 @@ import com.cloudmanager.ui.Theme;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 /**
  * Ventana de alerta con estilo personalizado de CloudManager.
  */
 public class AlertDialog extends JDialog {
 
-    // Indica si el usuario confirmó la acción en un diálogo de confirmación
     private boolean confirmed = false;
+    private String inputValue = null;
+    private JTextField inputField;
 
-    // Constructor privado para configurar la ventana según el tipo de alerta (info, warning, error o confirmación)
-    private AlertDialog(Window parent, String title, String message, Color accent, boolean confirmMode) {
+    private AlertDialog(Window parent, String title, String message, Color accent, boolean confirmMode, boolean inputMode, String initialInput) {
         super(parent, title, Dialog.ModalityType.APPLICATION_MODAL);
         setUndecorated(true);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -35,7 +37,6 @@ public class AlertDialog extends JDialog {
         JPanel accentBar = new JPanel();
         accentBar.setBackground(accent);
         accentBar.setPreferredSize(new Dimension(8, 8));
-        accentBar.setBorder(BorderFactory.createLineBorder(accent, 1));
 
         header.add(accentBar, BorderLayout.WEST);
         header.add(Box.createHorizontalStrut(12), BorderLayout.CENTER);
@@ -48,15 +49,44 @@ public class AlertDialog extends JDialog {
         JLabel messageLabel = new JLabel("<html>" + message.replace("\n", "<br>") + "</html>");
         messageLabel.setFont(Theme.F_BASE);
         messageLabel.setForeground(Theme.text());
-        content.add(messageLabel, BorderLayout.CENTER);
+        content.add(messageLabel, BorderLayout.NORTH);
+
+        if (inputMode) {
+            inputField = new JTextField(initialInput);
+            inputField.setFont(Theme.F_MD);
+            inputField.setBackground(Theme.bg());
+            inputField.setForeground(Theme.text());
+            inputField.setCaretColor(Theme.text());
+            inputField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.border(), 1),
+                new EmptyBorder(8, 12, 8, 12)
+            ));
+            
+            JPanel inputWrapper = new JPanel(new BorderLayout());
+            inputWrapper.setOpaque(false);
+            inputWrapper.setBorder(new EmptyBorder(12, 0, 0, 0));
+            inputWrapper.add(inputField, BorderLayout.CENTER);
+            content.add(inputWrapper, BorderLayout.CENTER);
+
+            inputField.addKeyListener(new KeyAdapter() {
+                public void keyPressed(KeyEvent e) {
+                    if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                        inputValue = inputField.getText();
+                        dispose();
+                    } else if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+                        inputValue = null;
+                        dispose();
+                    }
+                }
+            });
+        }
 
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         footer.setOpaque(false);
         footer.setBorder(new EmptyBorder(16, 16, 16, 16));
 
-        // Configurar los botones según el modo de confirmación o solo información, aplicando estilos coherentes con el tema
-        if (confirmMode) {
-            JButton noButton = new JButton("No");
+        if (confirmMode || inputMode) {
+            JButton noButton = new JButton("Cancelar");
             noButton.setFont(Theme.F_BOLD);
             noButton.setBackground(Theme.bgWhite());
             noButton.setForeground(Theme.text());
@@ -65,9 +95,12 @@ public class AlertDialog extends JDialog {
             noButton.setFocusPainted(false);
             noButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             noButton.setPreferredSize(new Dimension(100, 36));
-            noButton.addActionListener(e -> dispose());
+            noButton.addActionListener(e -> {
+                inputValue = null;
+                dispose();
+            });
 
-            JButton yesButton = new JButton("Sí");
+            JButton yesButton = new JButton(inputMode ? "Aceptar" : "Sí");
             yesButton.setFont(Theme.F_BOLD);
             yesButton.setBackground(Theme.accent());
             yesButton.setForeground(Theme.textOnAccent());
@@ -78,6 +111,7 @@ public class AlertDialog extends JDialog {
             yesButton.setPreferredSize(new Dimension(100, 36));
             yesButton.addActionListener(e -> {
                 confirmed = true;
+                if (inputMode) inputValue = inputField.getText();
                 dispose();
             });
 
@@ -104,29 +138,31 @@ public class AlertDialog extends JDialog {
 
         getContentPane().add(wrapper);
         pack();
-        setSize(Math.max(getWidth(), 360), getHeight());
+        setSize(Math.max(getWidth(), 380), getHeight());
         setLocationRelativeTo(parent);
     }
 
-    // Método para mostrar un diálogo de advertencia con un mensaje específico
     public static void showWarning(Window parent, String message) {
-        new AlertDialog(parent, "Aviso", message, Theme.accentDanger(), false).setVisible(true);
+        new AlertDialog(parent, "Aviso", message, Theme.accentDanger(), false, false, null).setVisible(true);
     }
 
-    // Método para mostrar un diálogo de error con un mensaje específico
     public static void showError(Window parent, String message) {
-        new AlertDialog(parent, "Error", message, Theme.accentDanger(), false).setVisible(true);
+        new AlertDialog(parent, "Error", message, Theme.accentDanger(), false, false, null).setVisible(true);
     }
 
-    // Método para mostrar un diálogo de información con un mensaje específico
     public static void showInfo(Window parent, String message) {
-        new AlertDialog(parent, "Información", message, Theme.accent(), false).setVisible(true);
+        new AlertDialog(parent, "Información", message, Theme.accent(), false, false, null).setVisible(true);
     }
 
-    // Método para mostrar un diálogo de confirmación con un mensaje específico y devolver si el usuario confirmó o no
     public static boolean showConfirm(Window parent, String message) {
-        AlertDialog dialog = new AlertDialog(parent, "Confirmar", message, Theme.accent(), true);
+        AlertDialog dialog = new AlertDialog(parent, "Confirmar", message, Theme.accent(), true, false, null);
         dialog.setVisible(true);
         return dialog.confirmed;
+    }
+
+    public static String showInput(Window parent, String title, String message, String initial) {
+        AlertDialog dialog = new AlertDialog(parent, title, message, Theme.accent(), false, true, initial);
+        dialog.setVisible(true);
+        return dialog.inputValue;
     }
 }
