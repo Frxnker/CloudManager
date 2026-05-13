@@ -404,11 +404,12 @@ public class CloudManagerGUI extends JFrame {
         tabla.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
-                    int row = tabla.getSelectedRow();
-                    if (row < 0) return;
-                    String type = (String) modeloTabla.getValueAt(row, 1);
+                    int viewRow = tabla.getSelectedRow();
+                    if (viewRow < 0) return;
+                    int modelRow = tabla.convertRowIndexToModel(viewRow);
+                    String type = (String) modeloTabla.getValueAt(modelRow, 1);
                     if (type.equals("FOLDER")) {
-                        carpetaActualId = (int) modeloTabla.getValueAt(row, 0);
+                        carpetaActualId = (int) modeloTabla.getValueAt(modelRow, 0);
                         recargar();
                         renderBreadcrumbs();
                     }
@@ -429,6 +430,17 @@ public class CloudManagerGUI extends JFrame {
         tabla.getColumnModel().getColumn(4).setPreferredWidth(100);
         tabla.getColumnModel().getColumn(5).setPreferredWidth(60);
         tabla.getColumnModel().getColumn(6).setPreferredWidth(160);
+
+        // Habilitar ordenación
+        TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(modeloTabla);
+        tabla.setRowSorter(sorter);
+
+        // Comparador personalizado para el tamaño (Columna 4)
+        sorter.setComparator(4, (o1, o2) -> {
+            long s1 = parseSizeToLong((String) o1);
+            long s2 = parseSizeToLong((String) o2);
+            return Long.compare(s1, s2);
+        });
 
         JScrollPane scroll = new JScrollPane(tabla);
         scroll.setBorder(BorderFactory.createEmptyBorder());
@@ -521,11 +533,13 @@ public class CloudManagerGUI extends JFrame {
     }
 
     private void doToggleFavorite() {
-        int row = tabla.getSelectedRow();
-        if (row < 0) return;
-        int id = (int) modeloTabla.getValueAt(row, 0);
-        String type = (String) modeloTabla.getValueAt(row, 1);
-        boolean current = modeloTabla.getValueAt(row, 5).equals("F");
+        int viewRow = tabla.getSelectedRow();
+        if (viewRow < 0) return;
+        int modelRow = tabla.convertRowIndexToModel(viewRow);
+        
+        int id = (int) modeloTabla.getValueAt(modelRow, 0);
+        String type = (String) modeloTabla.getValueAt(modelRow, 1);
+        boolean current = modeloTabla.getValueAt(modelRow, 5).equals("F");
         
         if (type.equals("FOLDER")) dao.setEstadoCarpeta(id, "favorito", !current, usuarioId);
         else dao.setEstadoArchivo(id, "favorito", !current, usuarioId);
@@ -533,11 +547,13 @@ public class CloudManagerGUI extends JFrame {
     }
 
     private void doRename() {
-        int row = tabla.getSelectedRow();
-        if (row < 0) return;
-        int id = (int) modeloTabla.getValueAt(row, 0);
-        String type = (String) modeloTabla.getValueAt(row, 1);
-        String current = (String) modeloTabla.getValueAt(row, 2);
+        int viewRow = tabla.getSelectedRow();
+        if (viewRow < 0) return;
+        int modelRow = tabla.convertRowIndexToModel(viewRow);
+        
+        int id = (int) modeloTabla.getValueAt(modelRow, 0);
+        String type = (String) modeloTabla.getValueAt(modelRow, 1);
+        String current = (String) modeloTabla.getValueAt(modelRow, 2);
         String newName = AlertDialog.showInput(this, "Renombrar", "Nuevo nombre para " + current + ":", current);
         if (newName == null || newName.isBlank()) return;
         
@@ -547,10 +563,12 @@ public class CloudManagerGUI extends JFrame {
     }
 
     private void doDelete() {
-        int row = tabla.getSelectedRow();
-        if (row < 0) return;
-        int id = (int) modeloTabla.getValueAt(row, 0);
-        String type = (String) modeloTabla.getValueAt(row, 1);
+        int viewRow = tabla.getSelectedRow();
+        if (viewRow < 0) return;
+        int modelRow = tabla.convertRowIndexToModel(viewRow);
+        
+        int id = (int) modeloTabla.getValueAt(modelRow, 0);
+        String type = (String) modeloTabla.getValueAt(modelRow, 1);
         
         if (type.equals("FOLDER")) {
             dao.setEstadoCarpeta(id, "eliminado", true, usuarioId);
@@ -563,10 +581,12 @@ public class CloudManagerGUI extends JFrame {
     }
 
     private void doRestore() {
-        int row = tabla.getSelectedRow();
-        if (row < 0) return;
-        int id = (int) modeloTabla.getValueAt(row, 0);
-        String type = (String) modeloTabla.getValueAt(row, 1);
+        int viewRow = tabla.getSelectedRow();
+        if (viewRow < 0) return;
+        int modelRow = tabla.convertRowIndexToModel(viewRow);
+        
+        int id = (int) modeloTabla.getValueAt(modelRow, 0);
+        String type = (String) modeloTabla.getValueAt(modelRow, 1);
         
         if (type.equals("FOLDER")) dao.setEstadoCarpeta(id, "eliminado", false, usuarioId);
         else dao.setEstadoArchivo(id, "eliminado", false, usuarioId);
@@ -574,11 +594,13 @@ public class CloudManagerGUI extends JFrame {
     }
 
     private void doPermanentDelete() {
-        int row = tabla.getSelectedRow();
-        if (row < 0) return;
-        int id = (int) modeloTabla.getValueAt(row, 0);
-        String type = (String) modeloTabla.getValueAt(row, 1);
-        String name = (String) modeloTabla.getValueAt(row, 2);
+        int viewRow = tabla.getSelectedRow();
+        if (viewRow < 0) return;
+        int modelRow = tabla.convertRowIndexToModel(viewRow);
+        
+        int id = (int) modeloTabla.getValueAt(modelRow, 0);
+        String type = (String) modeloTabla.getValueAt(modelRow, 1);
+        String name = (String) modeloTabla.getValueAt(modelRow, 2);
 
         if (!AlertDialog.showConfirm(this, "¿Eliminar permanentemente este elemento?")) return;
 
@@ -650,5 +672,24 @@ public class CloudManagerGUI extends JFrame {
 
     private void warn(String msg) { 
         AlertDialog.showWarning(this, msg);
+    }
+
+    /**
+     * Convierte una cadena de tamaño formateada (ej: "1.2 MB") de vuelta a bytes para poder ordenar numéricamente.
+     */
+    private long parseSizeToLong(String s) {
+        if (s == null || s.isEmpty() || s.equals("-")) return 0;
+        try {
+            String clean = s.replace(",", ".");
+            String[] parts = clean.trim().split(" ");
+            double val = Double.parseDouble(parts[0]);
+            if (parts.length < 2) return (long) val;
+            
+            String unit = parts[1].toUpperCase();
+            if (unit.contains("GB")) return (long) (val * 1024 * 1024 * 1024);
+            if (unit.contains("MB")) return (long) (val * 1024 * 1024);
+            if (unit.contains("KB")) return (long) (val * 1024);
+            return (long) val;
+        } catch (Exception e) { return 0; }
     }
 }
