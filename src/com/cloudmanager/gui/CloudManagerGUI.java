@@ -137,6 +137,7 @@ public class CloudManagerGUI extends JFrame {
         return sidebarPanel;
     }
 
+    // Crea un ítem de navegación para la barra lateral. Si 'active' es true, se resalta como sección actual.
     private void renderSidebar() {
         sidebarPanel.removeAll();
         
@@ -174,6 +175,7 @@ public class CloudManagerGUI extends JFrame {
         sidebarPanel.add(btnOut);
     }
 
+    // Crea un botón con apariencia de enlace para la barra lateral
     private JPanel navItem(String name, boolean active) {
         JPanel item = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 12));
         item.setOpaque(true);
@@ -202,7 +204,8 @@ public class CloudManagerGUI extends JFrame {
         });
         return item;
     }
-
+ 
+    // Crea un botón con estilo de acción para la barra superior
     private JPanel topBar() {
         JPanel bar = new JPanel(new BorderLayout());
         bar.setBackground(Theme.bgWhite());
@@ -245,6 +248,7 @@ public class CloudManagerGUI extends JFrame {
         return bar;
     }
 
+    // Realiza la búsqueda en la sección actual usando el texto del campo de búsqueda
     private JPanel content() {
         JPanel p = new JPanel(new BorderLayout());
         p.setBackground(Theme.bgWhite());
@@ -288,6 +292,7 @@ public class CloudManagerGUI extends JFrame {
         return p;
     }
 
+    // Actualiza la barra de navegación (breadcrumbs) según la carpeta actual. Permite volver a la carpeta padre si no estamos en la raíz.
     private void renderBreadcrumbs() {
         breadcrumbPanel.removeAll();
         if (carpetaActualId == null) {
@@ -306,6 +311,7 @@ public class CloudManagerGUI extends JFrame {
         breadcrumbPanel.repaint();
     }
 
+    // Muestra la sección de configuración con opciones para el usuario, como el modo oscuro. Las opciones se aplican inmediatamente al cambiar.
     private void showSettings() {
         centerCard.removeAll();
         JPanel p = new JPanel();
@@ -330,6 +336,7 @@ public class CloudManagerGUI extends JFrame {
         centerCard.add(p, BorderLayout.CENTER);
     }
 
+    // Crea una fila de configuración con un título, descripción y un botón para alternar la opción. El botón ejecuta la acción proporcionada en onToggle.
     private JPanel settingRow(String title, String desc, Runnable onToggle) {
         JPanel row = new JPanel(new BorderLayout());
         row.setBackground(Theme.bgWhite());
@@ -354,6 +361,7 @@ public class CloudManagerGUI extends JFrame {
         return row;
     }
 
+    // Actualiza los botones de acción disponibles según la sección actual. En la papelera se muestran opciones de restaurar o eliminar permanentemente, mientras que en otras secciones se muestran opciones para subir, crear, renombrar o eliminar archivos.
     private void updateActionButtons() {
         if (buttonsPanel == null) return;
         buttonsPanel.removeAll();
@@ -372,6 +380,7 @@ public class CloudManagerGUI extends JFrame {
         buttonsPanel.repaint();
     }
 
+    // Construye la tabla de archivos con un modelo personalizado, renderizado para mejorar la apariencia y un listener para manejar los doble clics en las carpetas y navegar dentro de ellas.
     private JScrollPane buildTable() {
         String[] cols = {"ID", "ItemType", "Nombre", "Tipo", "Tamaño", "Fav", "Modificado"};
         modeloTabla = new DefaultTableModel(cols, 0) {
@@ -448,17 +457,20 @@ public class CloudManagerGUI extends JFrame {
         return scroll;
     }
 
+    // Oculta una columna de la tabla (usada para almacenar el ID y tipo sin mostrarlo al usuario)
     private void hideCol(int col) {
         tabla.getColumnModel().getColumn(col).setMinWidth(0);
         tabla.getColumnModel().getColumn(col).setMaxWidth(0);
         tabla.getColumnModel().getColumn(col).setWidth(0);
     }
 
+    // Actualiza la barra de estado con un mensaje personalizado
     private void recargar() {
         if (seccionActual.equals("Configuración")) return;
         poblarTabla(dao.listarSeccion(usuarioId, seccionActual, carpetaActualId));
     }
 
+    // Llena la tabla con una lista de elementos. También actualiza el mensaje de estado para mostrar cuántos elementos hay y en qué carpeta o sección estamos.
     private void poblarTabla(List<Elemento> lista) {
         if (modeloTabla == null) return;
         modeloTabla.setRowCount(0);
@@ -482,6 +494,7 @@ public class CloudManagerGUI extends JFrame {
         status(lista.size() + " elementos en " + lugar);
     }
 
+    // Actualiza el mensaje de estado en la barra inferior
     private JPanel statusBar() {
         JPanel bar = new JPanel(new BorderLayout());
         bar.setBackground(Theme.bgWhite());
@@ -493,6 +506,7 @@ public class CloudManagerGUI extends JFrame {
         return bar;
     }
 
+    // Muestra un mensaje en la barra de estado
     private void doUpload() {
         JFileChooser fc = new JFileChooser();
         if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
@@ -509,6 +523,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Crea un nuevo archivo vacío con el nombre proporcionado por el usuario. El tipo se determina por la extensión del nombre. Luego se guarda en la base de datos y se recarga la vista.
     private void doNewFile() {
         String name = AlertDialog.showInput(this, "Nuevo archivo", "Introduce el nombre del archivo:", "");
         if (name == null || name.isBlank()) return;
@@ -525,6 +540,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Crea una nueva carpeta con el nombre proporcionado por el usuario. Luego se guarda en la base de datos y se recarga la vista.
     private void doNewFolder() {
         String name = AlertDialog.showInput(this, "Nueva carpeta", "Introduce el nombre de la carpeta:", "");
         if (name == null || name.isBlank()) return;
@@ -532,6 +548,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Alterna el estado de favorito del elemento seleccionado. Si es una carpeta, se actualiza su estado de favorito en la base de datos. Si es un archivo, se hace lo mismo. Luego se recarga la vista para reflejar el cambio.
     private void doToggleFavorite() {
         int viewRow = tabla.getSelectedRow();
         if (viewRow < 0) return;
@@ -546,6 +563,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Permite renombrar el elemento seleccionado. Se muestra un diálogo para ingresar el nuevo nombre, y luego se actualiza en la base de datos según si es una carpeta o un archivo. Finalmente, se recarga la vista para mostrar el cambio.
     private void doRename() {
         int viewRow = tabla.getSelectedRow();
         if (viewRow < 0) return;
@@ -562,6 +580,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Elimina el elemento seleccionado moviéndolo a la papelera. Si es una carpeta, se marca como eliminada en la base de datos y se desmarca como favorita. Si es un archivo, se hace lo mismo. Luego se recarga la vista para reflejar el cambio.
     private void doDelete() {
         int viewRow = tabla.getSelectedRow();
         if (viewRow < 0) return;
@@ -580,6 +599,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Restaura el elemento seleccionado desde la papelera. Si es una carpeta, se marca como no eliminada en la base de datos. Si es un archivo, se hace lo mismo. Luego se recarga la vista para reflejar el cambio.
     private void doRestore() {
         int viewRow = tabla.getSelectedRow();
         if (viewRow < 0) return;
@@ -593,6 +613,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Elimina permanentemente el elemento seleccionado de la papelera. Si es una carpeta, se elimina físicamente de la base de datos. Si es un archivo, se hace lo mismo y además se elimina el archivo físico del almacenamiento. Luego se recarga la vista para reflejar el cambio.
     private void doPermanentDelete() {
         int viewRow = tabla.getSelectedRow();
         if (viewRow < 0) return;
@@ -612,6 +633,7 @@ public class CloudManagerGUI extends JFrame {
         recargar();
     }
 
+    // Realiza una búsqueda de archivos en la sección actual utilizando el texto ingresado en el campo de búsqueda. Si el campo está vacío o contiene el texto de placeholder, se recarga la vista normal. De lo contrario, se muestra solo los resultados que coinciden con la búsqueda.
     private void doSearch() {
         String q = searchField.getText();
         if (q.equals("Buscar archivos…") || q.isEmpty()) {
@@ -621,12 +643,14 @@ public class CloudManagerGUI extends JFrame {
         }
     }
 
+    // Cierra la sesión actual y vuelve a la pantalla de inicio de sesión. Se muestra una confirmación antes de cerrar la sesión para evitar cierres accidentales.
     private void cerrarSesion() {
         if (AlertDialog.showConfirm(this, "¿Cerrar sesión?")) {
             new RegistroGUI().setVisible(true); dispose();
         }
     }
 
+    // Crea un botón con estilo de acción personalizado. El botón cambia su apariencia al pasar el mouse por encima y ejecuta la acción proporcionada en el ActionListener cuando se hace clic.
     private JButton actionBtn(String text, Color bg, Color fg, ActionListener al) {
         JButton b = new JButton(text);
         b.setFont(Theme.F_SM);
@@ -654,10 +678,12 @@ public class CloudManagerGUI extends JFrame {
         return b;
     }
 
+    // Crea un botón secundario con estilo más sutil. Se utiliza para acciones menos importantes y tiene un fondo blanco con borde. El botón cambia su apariencia al pasar el mouse por encima y ejecuta la acción proporcionada en el ActionListener cuando se hace clic.
     private JButton secondaryBtn(String text, ActionListener al) {
         return actionBtn(text, Theme.bgWhite(), Theme.text(), al);
     }
 
+    // Crea un botón con apariencia de enlace para acciones que no son primarias. El botón es transparente, sin borde, y cambia el cursor al pasar por encima para indicar que es clickeable. Se utiliza para acciones como "Volver" en los breadcrumbs o "Cerrar sesión" en la barra lateral.
     private JButton linkButton(String text, Color fg) {
         JButton b = new JButton(text);
         b.setFont(Theme.F_SM); b.setForeground(fg);
@@ -666,10 +692,12 @@ public class CloudManagerGUI extends JFrame {
         return b;
     }
 
+    // Muestra un mensaje de advertencia en un cuadro de diálogo modal. Se utiliza para informar al usuario sobre errores o situaciones que requieren atención.
     private void status(String msg) { 
         if (statusLabel != null) statusLabel.setText(msg); 
     }
 
+    // Muestra un mensaje de advertencia en un cuadro de diálogo modal. Se utiliza para informar al usuario sobre errores o situaciones que requieren atención.
     private void warn(String msg) { 
         AlertDialog.showWarning(this, msg);
     }

@@ -50,3 +50,4 @@ CREATE TABLE Compartidos (
 SELECT * FROM Usuarios;
 SELECT * FROM Archivos;
 SELECT * FROM Carpetas;
+

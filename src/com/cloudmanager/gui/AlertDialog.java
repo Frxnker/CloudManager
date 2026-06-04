@@ -51,6 +51,7 @@ public class AlertDialog extends JDialog {
         messageLabel.setForeground(Theme.text());
         content.add(messageLabel, BorderLayout.NORTH);
 
+         // Si es un diálogo de entrada, agregar el campo de texto
         if (inputMode) {
             inputField = new JTextField(initialInput);
             inputField.setFont(Theme.F_MD);
@@ -85,6 +86,7 @@ public class AlertDialog extends JDialog {
         footer.setOpaque(false);
         footer.setBorder(new EmptyBorder(16, 16, 16, 16));
 
+        // Si es modo confirmación o entrada, mostrar botones "Sí/No" o "Aceptar/Cancelar". Si no, solo "Aceptar".
         if (confirmMode || inputMode) {
             JButton noButton = new JButton("Cancelar");
             noButton.setFont(Theme.F_BOLD);
@@ -111,6 +113,7 @@ public class AlertDialog extends JDialog {
             yesButton.setPreferredSize(new Dimension(100, 36));
             yesButton.addActionListener(e -> {
                 confirmed = true;
+                // Si es un diálogo de entrada, guardar el valor antes de cerrar
                 if (inputMode) inputValue = inputField.getText();
                 dispose();
             });
@@ -142,24 +145,29 @@ public class AlertDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
 
+    // Métodos estáticos de conveniencia para mostrar diferentes tipos de diálogos
     public static void showWarning(Window parent, String message) {
         new AlertDialog(parent, "Aviso", message, Theme.accentDanger(), false, false, null).setVisible(true);
     }
 
+    // Para errores críticos que requieren atención inmediata
     public static void showError(Window parent, String message) {
         new AlertDialog(parent, "Error", message, Theme.accentDanger(), false, false, null).setVisible(true);
     }
 
+    // Para mensajes informativos sin opciones, solo un botón "Aceptar"
     public static void showInfo(Window parent, String message) {
         new AlertDialog(parent, "Información", message, Theme.accent(), false, false, null).setVisible(true);
     }
 
+    // Devuelve true si el usuario confirmó, false si canceló
     public static boolean showConfirm(Window parent, String message) {
         AlertDialog dialog = new AlertDialog(parent, "Confirmar", message, Theme.accent(), true, false, null);
         dialog.setVisible(true);
         return dialog.confirmed;
     }
 
+    // Devuelve el texto ingresado si el usuario aceptó, o null si canceló
     public static String showInput(Window parent, String title, String message, String initial) {
         AlertDialog dialog = new AlertDialog(parent, title, message, Theme.accent(), false, true, initial);
         dialog.setVisible(true);
