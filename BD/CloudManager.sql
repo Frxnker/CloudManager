@@ -2,6 +2,7 @@
 -- CREATE DATABASE programacion;
 USE programacion;
 
+/*
 CREATE TABLE Usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
@@ -45,6 +46,7 @@ CREATE TABLE Compartidos (
     FOREIGN KEY (carpeta_id) REFERENCES Carpetas(id),
     FOREIGN KEY (usuario_id) REFERENCES Usuarios(id)
 );
+*/
 
 -- Consultas de verificación
 SELECT * FROM Usuarios;
